@@ -18,7 +18,7 @@ import {
 } from '../domain/schemas'
 import { storedBlob, WorkspaceDatabase } from './db'
 import { sha256, validateBackup, type ValidatedBackup } from './restore'
-import { splitThesisStages } from './consolidate-files'
+import { upgradeFileRecords } from './consolidate-files'
 import { writeConsolidatedFiles } from './stored-files'
 
 export class StorageError extends Error {
@@ -298,7 +298,7 @@ export class WorkspaceRepository {
       await this.db.settings.bulkAdd(
         Object.entries(snapshot.settings).map(([id, value]) => ({ id, value })),
       )
-      await writeConsolidatedFiles(this.tableOf, splitThesisStages)
+      await writeConsolidatedFiles(this.tableOf, upgradeFileRecords)
     })
   }
 }

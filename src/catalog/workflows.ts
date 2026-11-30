@@ -86,15 +86,9 @@ const grades = [
   check('grade-1', ['Nota del primer calificador', 'Sobre 10, según su oficio de calificación']),
   check('grade-2', ['Nota del segundo calificador', 'Sobre 10, según su oficio de calificación']),
 ]
-const gradeReports: Requirement = {
-  ...doc(
-    'notas',
-    ['Oficios de calificación', 'Uno por calificador: cada uno consigna su nota en un oficio o memorando propio, con la rúbrica del Anexo 12'],
-    'notas',
-  ),
-  requiredFiles: 2,
-  fileOwner: 'calificador',
-}
+const gradeReport = (id: string, grader: string, extra = '') =>
+  doc(id, [`Oficio del ${grader} calificador`, `El oficio o memorando en que consigna su nota, con la rúbrica del Anexo 12${extra}`], id)
+const gradeReports = (extra = '') => [gradeReport('notas', 'primer', extra), gradeReport('notas-2', 'segundo', extra)]
 const request = (id: string, text: Label) => doc(id, text, id)
 const approvalResolution = doc(
   'resolucion',
@@ -289,7 +283,7 @@ const enrollment = doc(
   ['Folio y matrícula', 'Certificado de folio y matrícula del período actual, obtenido del sistema. Si tus datos no están en el sistema, se pide al Coordinador de Carrera'],
   'matricula',
 )
-const graderOutputs = [designation, gradeReports, ...grades]
+const graderOutputs = [designation, ...gradeReports(), ...grades]
 add({
   id: 'calificadores-research',
   directSend: true,
@@ -480,7 +474,7 @@ for (const modality of all) {
   const modalityRequirements =
     modality === 'complexivo'
       ? [attendance, attendanceReport, { ...examResolutions, label: 'Resoluciones del examen' }]
-      : [final, { ...gradeReports, ...labelled(['Oficios de calificación', 'Los dos oficios, uno por calificador, con promedio de 7 o más; se piden en la Unidad de Titulación (titulacion_fisei@uta.edu.ec)']) }]
+      : [final, ...gradeReports('. Entre los dos, promedio de 7 o más; se piden en la Unidad de Titulación (titulacion_fisei@uta.edu.ec)')]
   add({
     id: `aptitud-legal-${modality}`,
   summary: 'Envía el Anexo 15 con tus documentos y espera el certificado de aptitud legal.',
@@ -894,7 +888,7 @@ exceptional({
     doc('similitud', ['Informe de similitud', 'Turnitin actualizado desde la cuenta del tutor, máximo 10 %'], 'similitud', false),
     { ...thesis, ...labelled(['Trabajo corregido', 'PDF con texto seleccionable (OCR)']), category: 'tesis-corregido' },
   ],
-  outputs: [gradeReports, ...grades],
+  outputs: [...gradeReports(), ...grades],
   guide: {
     steps: [
       step('calendar', 'Unidad de Titulación', 'Su Presidente convoca a la reunión de trabajo dentro de 5 días término.'),

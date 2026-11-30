@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { consolidateFiles, splitThesisStages, type FileRecords } from '../../src/storage/consolidate-files'
+import { consolidateFiles, splitGraderLetters, splitThesisStages, type FileRecords } from '../../src/storage/consolidate-files'
 import { emptyTask } from '../../src/domain/task-record'
 import type { DocumentVersion, Submission } from '../../src/domain/types'
 
@@ -115,4 +115,21 @@ it('splits the thesis files by the stage of the workflow that uses them', () => 
 it('splits the thesis files only once', () => {
   const once = splitThesisStages(thesisRecords())
   expect(splitThesisStages(once)).toEqual(once)
+})
+
+it('moves the second grading letter to its own card and leaves the tasks untouched', () => {
+  const graders = { ...emptyTask('calificadores-research'), outputVersionIds: ['letter-a', 'letter-b'] }
+  const split = splitGraderLetters(records({
+    documents: [
+      { id: 'late', name: 'Oficio', category: 'notas', createdAt: '2026-11-25T10:00:00.000Z' },
+      { id: 'early', name: 'Oficio', category: 'notas', createdAt: '2026-11-24T10:00:00.000Z' },
+    ],
+    versions: [version('letter-a', 'early', '2026-11-24T10:00:00.000Z'), version('letter-b', 'late', '2026-11-25T10:00:00.000Z')],
+    tasks: [graders],
+  }))
+  const categoryOf = (id: string) => split.documents.find((document) => document.id === id)?.category
+  expect(categoryOf('early')).toBe('notas')
+  expect(categoryOf('late')).toBe('notas-2')
+  expect(split.tasks).toEqual([graders])
+  expect(splitGraderLetters(split)).toBe(split)
 })

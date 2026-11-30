@@ -78,7 +78,7 @@ async function fill(
     if (requirement.optional || requirement.category === 'personal') continue
     if (requirement.annex) await page.getByRole('button', { name: 'Crear Anexo 11', exact: true }).click()
     else if (requirement.category)
-      for (const filename of versions[requirement.category].filenames.slice(0, requirement.requiredFiles ?? 1)) {
+      for (const filename of versions[requirement.category].filenames.slice(0, 1)) {
         const shown = page.getByRole('button', { name: `Mostrar ${filename}`, exact: true })
         if (await shown.count()) await shown.click()
         await evidenceCheckbox(page, filename).check()
@@ -119,7 +119,7 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
     const categories: Record<string, number> = {}
     for (const requirement of definitions.flatMap((definition) => [...inputsOf(definition), ...outputsOf(definition)]))
       if (requirement.category && !requirement.optional)
-        categories[requirement.category] = Math.max(categories[requirement.category] ?? 1, requirement.requiredFiles ?? 1)
+        categories[requirement.category] = 1
     await page.goto('/')
     const versions = await page.evaluate(
       async ({ modality, company, categories, pdf }) => {

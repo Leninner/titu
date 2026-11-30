@@ -318,11 +318,14 @@ it('starts a new profile working in a company so Empresa al 100 % is requested',
   w.profile.aplicaEmpresa = false
   expect(taskInputs(graders, w).map((item) => item.label)).not.toContain('Empresa al 100 %')
 })
-it('asks for one grading letter per grader before accepting the grades', () => {
+it('asks for each grader letter on its own before accepting the grades', () => {
   const letters: WorkflowDefinition = {
     ...definition,
     id: 'letters',
-    requirements: [{ id: 'notas', label: 'Oficios de calificación', category: 'notas', signed: true, requiredFiles: 2 }],
+    requirements: [
+      { id: 'notas', label: 'Oficio del primer calificador', category: 'notas', signed: true },
+      { id: 'notas-2', label: 'Oficio del segundo calificador', category: 'notas-2', signed: true },
+    ],
   }
   const letterCatalog = { ...catalog, workflowDefinitions: [letters] }
   const w = workspace()
@@ -332,14 +335,14 @@ it('asks for one grading letter per grader before accepting the grades', () => {
     signatureStatus: signed ? 'reported-signed' as const : 'unsigned' as const,
     textualPdfStatus: 'unknown' as const,
   })
-  w.documents = ['first', 'second', 'draft'].map((id) => (
-    { id: `document-${id}`, name: id, category: 'notas', createdAt: '' }
+  w.documents = [['first', 'notas'], ['second', 'notas-2'], ['draft', 'notas-2']].map(([id, category]) => (
+    { id: `document-${id}`, name: id, category, createdAt: '' }
   ))
   w.versions = [letter('first', true), letter('second', true), letter('draft', false)]
   const missing = (evidenceVersionIds: string[]) =>
     evaluateTask({ ...task(), definitionId: 'letters', evidenceVersionIds }, w, letterCatalog).missingRequirements
-  expect(missing([])).toEqual(['Faltan 2 de 2: Oficios de calificación'])
-  expect(missing(['first'])).toEqual(['Falta 1 de 2: Oficios de calificación'])
-  expect(missing(['first', 'draft'])).toEqual(['Firma pendiente: Oficios de calificación'])
+  expect(missing([])).toEqual(['Adjuntar: Oficio del primer calificador', 'Adjuntar: Oficio del segundo calificador'])
+  expect(missing(['first'])).toEqual(['Adjuntar: Oficio del segundo calificador'])
+  expect(missing(['first', 'draft'])).toEqual(['Firma pendiente: Oficio del segundo calificador'])
   expect(missing(['first', 'second'])).toEqual([])
 })

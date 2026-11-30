@@ -530,16 +530,16 @@ it('completes the no-debt task with just the uploaded form', async () => {
   expect(card.queryByRole('note')).toBeNull()
 })
 
-it('keeps the grading letters incomplete until there is one per grader', async () => {
+it('shows one card per grader letter and keeps the second pending until it has its file', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'research', aplicaEmpresa: false })
-  const letter = (originalName: string) => repository.addDocumentVersion({
+  const letter = (originalName: string, category: string) => repository.addDocumentVersion({
     file: new Blob([originalName], { type: 'image/png' }),
     originalName,
-    category: 'notas',
+    category,
     signatureStatus: 'reported-signed',
   })
-  const first = await letter('oficio-1.png')
-  const second = await letter('oficio-2.png')
+  const first = await letter('oficio-1.png', 'notas')
+  const second = await letter('oficio-2.png', 'notas-2')
   await repository.saveTask({
     ...emptyTask('aptitud-legal-research'),
     status: 'preparing',
@@ -547,14 +547,16 @@ it('keeps the grading letters incomplete until there is one per grader', async (
   })
   await openTask('aptitud-legal-research', 'Certificado de aptitud legal')
 
-  const card = () => within(screen.getByRole('article', { name: 'Oficios de calificación' }))
-  expect(card().getByText('1 de 2')).toBeTruthy()
-  expect(card().getByRole('button', { name: 'Agregar el que falta' })).toBeTruthy()
+  const card = (grader: string) => within(screen.getByRole('article', { name: `Oficio del ${grader} calificador` }))
+  expect(card('primer').getByText('Listo')).toBeTruthy()
+  expect(card('primer').getByText('oficio-1.png')).toBeTruthy()
+  expect(card('segundo').queryByText('Listo')).toBeNull()
+  expect(card('segundo').queryByText('oficio-1.png')).toBeNull()
   cleanup()
   await repository.saveTask({
     ...(await repository.loadWorkspace()).tasks.find((task) => task.definitionId === 'aptitud-legal-research')!,
     evidenceVersionIds: [first.id, second.id],
   })
   await openTask('aptitud-legal-research', 'Certificado de aptitud legal')
-  expect(card().getByText('Listo')).toBeTruthy()
+  expect(card('segundo').getByText('Listo')).toBeTruthy()
 })

@@ -140,3 +140,25 @@ export function splitThesisStages(records: FileRecords): FileRecords {
     .filter((document) => documentIds.has(document.id))
   return { ...records, documents, versions, tasks, submissions }
 }
+
+const firstGraderLetter = 'notas'
+const secondGraderLetter = 'notas-2'
+
+const oldestFirst = (a: DocumentRecord, b: DocumentRecord) =>
+  a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)
+
+export function splitGraderLetters(records: FileRecords): FileRecords {
+  if (records.documents.some((document) => document.category === secondGraderLetter)) return records
+  const second = records.documents
+    .filter((document) => document.category === firstGraderLetter)
+    .sort(oldestFirst)[1]
+  if (!second) return records
+  return {
+    ...records,
+    documents: records.documents.map((document) =>
+      document === second ? { ...document, category: secondGraderLetter } : document,
+    ),
+  }
+}
+
+export const upgradeFileRecords = (records: FileRecords) => splitGraderLetters(splitThesisStages(records))

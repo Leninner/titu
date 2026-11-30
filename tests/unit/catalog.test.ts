@@ -63,7 +63,7 @@ describe('institutional catalog', () => {
     const outputs = (id: string) => byId(id)!.outputs.map((output) => output.category ?? output.id)
     expect(outputs('propuesta')).toEqual(['resolucion', 'respuesta'])
     expect(outputs('calificadores-research')).toEqual([
-      'resolucion-designacion', 'notas', 'grade-1', 'grade-2', 'respuesta',
+      'resolucion-designacion', 'notas', 'notas-2', 'grade-1', 'grade-2', 'respuesta',
     ])
     expect(outputs('biblioteca-revision')).toEqual(['aval-inicial-detalle'])
     expect(outputs('biblioteca-decanato')).toEqual(['biblioteca', 'respuesta'])
@@ -142,7 +142,8 @@ describe('institutional catalog', () => {
     expect(requirement('habilitantes').detail).toContain('segunda lengua')
     expect(requirement('habilitantes').requestEmail?.to).toBe('informacion.fisei@uta.edu.ec')
     expect(requirement('notas').detail).toContain('promedio de 7')
-    expect(requirement('notas')).toMatchObject({ label: 'Oficios de calificación', requiredFiles: 2 })
+    expect(requirement('notas').label).toBe('Oficio del primer calificador')
+    expect(requirement('notas-2')).toMatchObject({ label: 'Oficio del segundo calificador', category: 'notas-2' })
   })
   it('warns about the no-debt validity only in its own process and in the day and hour request', () => {
     const noticeOf = (workflowId: string) =>

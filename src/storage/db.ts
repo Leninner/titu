@@ -10,7 +10,7 @@ import type {
 } from '../domain/types'
 import { workflowDefinitions } from '../catalog/workflows'
 import { migrateTaskRecords, moveReceivedFiles } from './migrate-workspace'
-import { splitThesisStages } from './consolidate-files'
+import { splitGraderLetters, splitThesisStages } from './consolidate-files'
 import { writeConsolidatedFiles } from './stored-files'
 
 export interface StoredBlobRecord {
@@ -92,6 +92,11 @@ export class WorkspaceDatabase extends Dexie {
       .stores({})
       .upgrade((transaction) =>
         writeConsolidatedFiles((name) => transaction.table(name), splitThesisStages),
+      )
+    this.version(7)
+      .stores({})
+      .upgrade((transaction) =>
+        writeConsolidatedFiles((name) => transaction.table(name), splitGraderLetters),
       )
   }
 }
