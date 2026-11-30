@@ -372,5 +372,17 @@
       "marginBottom": 70.85
     },
     "geometryVerified": false
+  },
+  "EST-02": {
+    "text": "Lugar, dd de mes de aaaa\n\n\n(Tratamiento)\n(Nombres del Decano)\nDECANO\nFACULTAD DE INGENIERÍA EN SISTEMAS ELECTRONICA E INDUSTRIAL\nPresente\n\n\nDe mi consideración:\nYo, (Nombres completos del estudiante), con cédula de ciudadanía No. ……………, estudiante de la Carrera de ……………, solicito muy comedidamente su firma, como Presidente del Tribunal, en la página de aprobación del tribunal de mi trabajo de titulación con el tema: “……………”, que ya cuenta con las firmas del tutor y de los calificadores designados.\nPor la atención favorable a la presente, anticipo mi agradecimiento.\nAtentamente,\n\n\n……………………………\n(Nombres completos del estudiante)\n(Cédula)\n(Teléfono celular)\n(Correo institucional)\n\nAdj: copia de la cédula de ciudadanía.\n",
+    "geometry": {
+      "width": 595.3,
+      "height": 841.9,
+      "marginX": 85.05,
+      "marginY": 70.85,
+      "marginRight": 85.05,
+      "marginBottom": 70.85
+    },
+    "geometryVerified": false
   }
 }

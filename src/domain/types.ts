@@ -183,6 +183,11 @@ export interface RequestEmail {
   closing?: string
   attach?: string
 }
+export interface SubmissionEmail {
+  to: string
+  subject: string
+  purpose: string
+}
 export interface Checklist {
   title: string
   items: string[]
@@ -230,6 +235,8 @@ export interface WorkflowDefinition {
   autoComplete?: boolean
   inPerson?: boolean
   directSend?: boolean
+  collectsSignatures?: boolean
+  submissionEmail?: SubmissionEmail
   informational?: InformationalStep
   summary: string
   guide: WorkflowGuide

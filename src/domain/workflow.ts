@@ -289,6 +289,12 @@ function dayHourGaps(definition: WorkflowDefinition, selectedIds: string[], work
     : []
 }
 
+export const sendsByEmail = (definition: WorkflowDefinition) =>
+  !definition.inPerson && !definition.collectsSignatures
+
+export const sendsZip = (definition: WorkflowDefinition) =>
+  !definition.collectsSignatures && !definition.submissionEmail
+
 function nextActionsFor(
   task: TaskRecord,
   definition: WorkflowDefinition,
@@ -300,6 +306,7 @@ function nextActionsFor(
   if (['submitted', 'waiting', 'observed'].includes(task.status))
     return missingOutputs.length ? missingOutputs : ['Completar el trámite con el resultado recibido']
   if (definition.inPerson) return ['Acudir en persona y registrar el resultado']
+  if (definition.collectsSignatures) return ['Reunir las firmas en orden y registrar el trabajo firmado']
   return definition.directSend
     ? ['Enviar el correo con el ZIP y registrar el resultado']
     : ['Revisar paquete y registrar el envío manual']

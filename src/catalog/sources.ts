@@ -225,4 +225,18 @@ export const sources: Source[] = [
     version: '2026-10-26',
     excerptUrl: '/sources/BIB-01.txt',
   },
+  {
+    id: 'BIB-02',
+    name: 'Proceso de avales de Biblioteca FISEI descrito por el estudiante',
+    sha256: '0ba2cbb8478ef2a27c3364c94e82cae5c6948792eef233abb0de10ede1820e52',
+    version: '2026-11-30',
+    excerptUrl: '/sources/BIB-02.txt',
+  },
+  {
+    id: 'EST-02',
+    name: 'Modelo de oficio al Decano para la firma del trabajo, redactado en la aplicación',
+    sha256: '5b17381d9407ed574eb1ea2553dafd49c71bffda71813dc469f237daf9a85971',
+    version: '2026-11-30',
+    excerptUrl: '/sources/EST-02.txt',
+  },
 ]

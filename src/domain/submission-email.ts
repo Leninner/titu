@@ -10,10 +10,15 @@ export function buildSubmissionEmail(
 ) {
   const profile = workspace.profile
   const files = submissionEntries(definition, workspace, evidenceIdsForTask(task, definition, workspace))
-  const subject = `${definition.title}${profile?.nombres ? ` | ${profile.nombres}` : ''}`
+  const custom = definition.submissionEmail
+  const subject = custom
+    ? fillPlaceholders(custom.subject, emailValues(profile))
+    : `${definition.title}${profile?.nombres ? ` | ${profile.nombres}` : ''}`
   const tutorReview = ['desarrollo', 'informe-final'].includes(definition.id)
   const greeting = tutorReview && profile?.tutor ? `Estimado/a ${profile.tutor}:` : 'Estimados/as:'
-  const purpose = tutorReview
+  const purpose = custom
+    ? custom.purpose
+    : tutorReview
     ? 'Comparto el informe de avance de mi trabajo de titulación para su revisión y firma.'
     : `Remito la documentación correspondiente al trámite «${definition.title}», para su revisión.`
   const context = [
@@ -43,6 +48,7 @@ export function buildSubmissionEmail(
     .filter(Boolean)
     .join('\n\n')
   return {
+    to: custom?.to,
     subject,
     body,
     attachmentCount: files.length,

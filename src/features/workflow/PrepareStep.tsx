@@ -1,5 +1,6 @@
 import { useWorkspace } from '../../app/WorkspaceContext'
 import type { DocumentVersion, Requirement, TaskRecord, WorkflowDefinition } from '../../domain/types'
+import { sendsZip } from '../../domain/workflow'
 import { FinalReportEditor } from './FinalReportEditor'
 import { MonthlyReportCards } from './MonthlyReportCards'
 import { RequirementFields } from './RequirementFields'
@@ -100,7 +101,9 @@ export function PrepareStep({
           <button className="primary" disabled={busy} onClick={onSave}>
             Guardar cambios
           </button>
-          <SubmissionZipButton definition={definition} selectedIds={selectedIds} ready={ready} />
+          {sendsZip(definition) && (
+            <SubmissionZipButton definition={definition} selectedIds={selectedIds} ready={ready} />
+          )}
         </div>
       </div>}
     </>

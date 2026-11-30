@@ -167,7 +167,7 @@ function AverageReveal({ summary }: { summary: GradingSummary }) {
             <PartyPopper size={18} aria-hidden="true" /> ¡Aprobaste la calificación!
           </p>
           <a className="button primary" href={`#/proceso/${libraryStepId}`}>
-            Ir a Biblioteca: firma del estudiante <ArrowRight size={16} aria-hidden="true" />
+            Ir a Biblioteca: aval inicial <ArrowRight size={16} aria-hidden="true" />
           </a>
         </>
       ) : (

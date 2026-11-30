@@ -11,8 +11,8 @@ describe('institutional catalog', () => {
       if (template.kind === 'editable') expect(template.signers, template.id).toBeTruthy()
     }
   })
-  it('has 17 distinct editable variants and resolvable source extracts', () => {
-    expect(catalog.templates.filter((template) => template.kind === 'editable')).toHaveLength(17)
+  it('has 18 distinct editable variants and resolvable source extracts', () => {
+    expect(catalog.templates.filter((template) => template.kind === 'editable')).toHaveLength(18)
     for (const list of [
       catalog.templates,
       catalog.workflowDefinitions,
@@ -79,7 +79,7 @@ describe('institutional catalog', () => {
     for (const definition of catalog.workflowDefinitions) {
       const responses = definition.outputs.filter((output) => output.category === 'respuesta')
       expect(responses).toEqual(
-        definition.inPerson || definition.informational
+        definition.inPerson || definition.collectsSignatures || definition.informational
           ? []
           : [expect.objectContaining({ optional: true, signed: false })],
       )
@@ -183,8 +183,36 @@ it('asks each thesis stage for its own document', () => {
       .map((requirement) => requirement.category)
   expect(categoryOf('biblioteca-revision', 'tesis')).toEqual(['tesis'])
   expect(categoryOf('biblioteca-firma-estudiante', 'firma-estudiante')).toEqual(['tesis-firma-estudiante'])
-  expect(categoryOf('biblioteca-firmas-docentes', 'docentes-firmados')).toEqual(['tesis-firmas-docentes'])
   expect(categoryOf('biblioteca-decanato', 'decanato-firma')).toEqual(['tesis-decanato'])
   expect(categoryOf('dia-hora', 'tesis-final')).toEqual(['tesis-decanato', 'tesis-decanato'])
   expect(categoryOf('recalificacion-research', 'tesis')).toEqual(['tesis-corregido'])
+})
+
+describe('library endorsements by email', () => {
+  const byId = (id: string) => workflowDefinitions.find((workflow) => workflow.id === id)!
+  it('sends the initial and final endorsement requests to the librarian', () => {
+    expect(byId('biblioteca-firma-estudiante')).toMatchObject({
+      title: 'Biblioteca: aval inicial',
+      dependsOn: ['biblioteca-revision', 'calificacion'],
+      submissionEmail: { to: 'md.paredes@uta.edu.ec', subject: 'Aval Inicial - Trabajo de Titulación {{nombres}}' },
+    })
+    expect(byId('biblioteca-firma-estudiante').outputs.map((output) => output.category)).toEqual(['tesis-aval-inicial', 'respuesta'])
+    expect(byId('biblioteca-decanato')).toMatchObject({
+      title: 'Biblioteca: aval final',
+      submissionEmail: { to: 'md.paredes@uta.edu.ec', subject: 'Aval Final - Trabajo de Titulación {{nombres}}' },
+    })
+  })
+  it('collects the four signatures in order and asks the dean with a letter and the id card', () => {
+    const signatures = byId('biblioteca-firmas-docentes')
+    expect(signatures.collectsSignatures).toBe(true)
+    expect(signatures.requirements.map((requirement) => requirement.id)).toEqual([
+      'tutor-firma', 'calificador-1-firma', 'calificador-2-firma', 'decanato-firma',
+    ])
+    expect(signatures.requirements[3]).toMatchObject({
+      template: 'oficio-firma-decano',
+      requestEmail: { to: 'informacion.fisei@uta.edu.ec' },
+      letterAppendices: [{ label: 'cédula', category: 'personal' }],
+    })
+    expect(signatures.outputs.map((output) => output.category)).toEqual(['tesis-decanato'])
+  })
 })

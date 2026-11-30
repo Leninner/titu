@@ -113,6 +113,7 @@ const responseCaptures: Requirement = {
   optional: true,
 }
 const step = (icon: GuideIcon, actor: string, text: string) => ({ icon, actor, text })
+const libraryEmail = 'md.paredes@uta.edu.ec'
 const sendRules = [
   'Solo desde el correo institucional, con los documentos en PDF con OCR, sin unificar, numerados en el orden establecido y en una carpeta comprimida.',
   'Firmas electrónicas o autógrafas, nunca mixtas ni una imagen pegada.',
@@ -128,7 +129,7 @@ function add(
     ...definition,
     outputs: [
       ...(definition.outputs ?? []),
-      ...(definition.inPerson || definition.informational ? [] : [responseCaptures]),
+      ...(definition.inPerson || definition.collectsSignatures || definition.informational ? [] : [responseCaptures]),
     ],
   })
 }
@@ -407,7 +408,7 @@ add({
     steps: [
       step('council', 'Consejo Directivo', 'Designa a tus dos calificadores y te notifica.'),
       step('grade', 'Calificadores', 'Cada uno califica tu trabajo en un oficio propio, con la rúbrica del Anexo 12.'),
-      step('library', 'Estudiante', 'Con las notas, vuelves a Biblioteca.'),
+      step('library', 'Estudiante', 'Con las notas, vuelves a Biblioteca por el aval inicial.'),
     ],
     notes: [],
     rubric: {
@@ -523,11 +524,11 @@ for (const modality of all) {
 }
 add({
   id: 'biblioteca-revision',
-  summary: 'Lleva tu trabajo sin firmas a Biblioteca el 10 de noviembre y obtén el aval inicial.',
+  summary: 'Lleva tu trabajo sin firmas a Biblioteca el 10 de noviembre para la revisión inicial de formato.',
   title: 'Biblioteca: revisión del trabajo sin firmas',
   stage: 'biblioteca',
   modalities: work,
-  sourceIds: ['UT-22', 'UT-23', 'BIB-01'],
+  sourceIds: ['UT-22', 'UT-23', 'BIB-01', 'BIB-02'],
   dependsOn: [],
   inPerson: true,
   requirements: [
@@ -542,17 +543,17 @@ add({
       modalities: ['article'],
     },
   ],
-  outputs: [note('aval-inicial-detalle', ['Detalles del aval de Biblioteca', 'Biblioteca no entrega un documento: anota la fecha, quién revisó y lo que te indicaron'])],
+  outputs: [note('aval-inicial-detalle', ['Observaciones de la revisión', 'Biblioteca no entrega un documento: anota la fecha, quién revisó y lo que te pidieron corregir'])],
   guide: {
     steps: [
       step('deliver', 'Estudiante', 'Acércate en persona a Biblioteca FISEI el 10 de noviembre, de 8:30 a 12:30 o de 14:30 a 16:30, con el trabajo sin firmas.'),
-      step('library', 'Biblioteca (Monica Paredes)', 'Revisa el formato y emite el aval inicial para recoger las firmas.'),
+      step('library', 'Biblioteca (Monica Paredes)', 'Revisa el formato y te indica qué corregir.'),
     ],
     notes: [
       'Ten listos el índice, el formato, el resumen ejecutivo, el abstract y las palabras clave.',
       'La revisión es solo ese día y en esos horarios; no se envía por correo.',
       'Si no pasas la revisión, no se emite el aval.',
-      'Corrige lo que te indiquen: volverás a Biblioteca cuando tengas las notas de los calificadores.',
+      'Corrige lo que te indiquen: el aval inicial se pide cuando tengas las notas de los calificadores.',
       'El Proyecto usa la plantilla del Anexo A y la estructura del Anexo 13A.',
     ],
   },
@@ -560,71 +561,129 @@ add({
 })
 add({
   id: 'biblioteca-firma-estudiante',
-  summary: 'Con las notas de los calificadores, vuelve a Biblioteca con el trabajo corregido y firma la página de autoría.',
-  title: 'Biblioteca: firma del estudiante',
+  summary: 'Con las notas de los calificadores, firma las páginas 3 y 4 de tu trabajo y envíalo a Biblioteca para el aval inicial.',
+  title: 'Biblioteca: aval inicial',
   stage: 'biblioteca',
   modalities: work,
-  sourceIds: ['UT-22', 'UT-23'],
+  sourceIds: ['UT-22', 'UT-23', 'BIB-02'],
   dependsOn: ['biblioteca-revision', 'calificacion'],
-  requirements: [doc('firma-estudiante', ['Trabajo firmado por el estudiante', 'Con la página de autoría (y derechos de autor en el Proyecto) firmada'], 'tesis-firma-estudiante')],
-  guide: {
-    steps: [
-      step('library', 'Estudiante', 'Cuando lleguen las notas de los calificadores, vuelve a Biblioteca con el trabajo corregido según la revisión inicial.'),
-      step('sign', 'Estudiante', 'Firma la página de autoría y, en el Proyecto, la de derechos de autor.'),
-    ],
-    notes: [
-      'Cada firma se recibe una por una antes de seguir con la siguiente.',
-      'Cada firma electrónica debe poder verificarse.',
-    ],
+  submissionEmail: {
+    to: libraryEmail,
+    subject: 'Aval Inicial - Trabajo de Titulación {{nombres}}',
+    purpose: 'Remito mi trabajo de titulación con las páginas de derechos de autor y de autoría firmadas, para la emisión del aval inicial de Biblioteca.',
   },
-})
-add({
-  id: 'biblioteca-firmas-docentes',
-  summary: 'Consigue, una por una, las firmas de tu tutor y de los dos calificadores.',
-  title: 'Biblioteca: firmas del tutor y de los calificadores',
-  stage: 'biblioteca',
-  modalities: work,
-  sourceIds: ['UT-22', 'UT-23'],
-  dependsOn: ['biblioteca-firma-estudiante'],
   requirements: [
-    check('tutor-firma', ['Firma del tutor', 'En la página de aprobación del tutor']),
-    check('calificador-1-firma', ['Firma del primer calificador', 'En la página de aprobación del tribunal']),
-    check('calificador-2-firma', ['Firma del segundo calificador', 'En la página de aprobación del tribunal']),
-    doc('docentes-firmados', ['Trabajo con firmas docentes', 'Versión con las firmas del tutor y de los dos calificadores'], 'tesis-firmas-docentes'),
+    doc(
+      'firma-estudiante',
+      ['Trabajo firmado por el estudiante', 'El trabajo corregido, con la página 3 (derechos de autor) y la página 4 (autoría) firmadas por ti'],
+      'tesis-firma-estudiante',
+    ),
+  ],
+  outputs: [
+    doc(
+      'aval-inicial',
+      ['Trabajo con aval inicial', 'El documento que devuelve Biblioteca. Va firmado por Biblioteca aunque la firma no se vea: sobre este archivo se recogen las demás firmas'],
+      'tesis-aval-inicial',
+      false,
+    ),
   ],
   guide: {
     steps: [
-      step('sign', 'Tutor', 'Firma la página de aprobación del tutor.'),
-      step('sign', 'Calificadores', 'Los dos firman la página de aprobación del tribunal.'),
+      step('sign', 'Estudiante', 'Con las notas de los calificadores y el trabajo corregido, firma la página 3 (derechos de autor) y la página 4 (autoría).'),
+      step('send', 'Estudiante', `Envía el PDF firmado a ${libraryEmail}.`),
+      step('library', 'Biblioteca (Monica Paredes)', 'Devuelve el trabajo con el aval inicial.'),
     ],
     notes: [
+      'El documento que devuelve Biblioteca está firmado aunque la firma no se vea.',
+      'Las demás firmas se recogen sobre ese documento, no sobre tu copia anterior.',
+    ],
+  },
+  role: 'Estudiante y Biblioteca',
+})
+add({
+  id: 'biblioteca-firmas-docentes',
+  summary: 'Consigue, en orden y una por una, las firmas de tu tutor, de los dos calificadores y del Decano.',
+  title: 'Biblioteca: firmas del tutor, calificadores y Decano',
+  stage: 'biblioteca',
+  modalities: work,
+  sourceIds: ['UT-22', 'UT-23', 'BIB-02', 'EST-02'],
+  dependsOn: ['biblioteca-firma-estudiante'],
+  collectsSignatures: true,
+  requirements: [
+    check('tutor-firma', ['1. Firma del tutor', 'En la página de aprobación del tutor']),
+    check('calificador-1-firma', ['2. Firma del primer calificador', 'En la página de aprobación del tribunal']),
+    check('calificador-2-firma', ['3. Firma del segundo calificador', 'En la página de aprobación del tribunal']),
+    {
+      ...check('decanato-firma', ['4. Firma del Decano', 'Firma como presidente del tribunal. Pídela con un oficio y tu cédula, adjuntando el trabajo ya firmado por el tutor y los calificadores']),
+      template: 'oficio-firma-decano',
+      requestEmail: {
+        to: 'informacion.fisei@uta.edu.ec',
+        subject: 'Solicitud de firma del trabajo de titulación – {{nombreCorto}}',
+        paragraphs: [
+          'Estimados señores:',
+          'Reciban un cordial saludo.',
+          'Solicito de la manera más comedida la firma del señor Decano, como Presidente del Tribunal, en mi trabajo de titulación, que ya cuenta con las firmas del tutor y de los calificadores.',
+          'Quedo atento a su confirmación.',
+        ],
+        attach: 'Oficio firmado con la cédula y el trabajo con las firmas del tutor y de los calificadores, en PDF',
+      },
+      letterAppendices: [{ label: 'cédula', category: 'personal' }],
+    },
+  ],
+  outputs: [
+    doc(
+      'trabajo-firmado',
+      ['Trabajo con todas las firmas', 'El trabajo con las firmas del tutor, de los dos calificadores y del Decano'],
+      'tesis-decanato',
+    ),
+  ],
+  guide: {
+    steps: [
+      step('sign', 'Tutor', 'Firma la página de aprobación del tutor, sobre el documento que devolvió Biblioteca.'),
+      step('sign', 'Calificadores', 'Los dos firman, uno después del otro, la página de aprobación del tribunal.'),
+      step('send', 'Estudiante', 'Pide la firma del Decano con un oficio, tu cédula y el trabajo ya firmado, a informacion.fisei@uta.edu.ec.'),
+      step('sign', 'Decano', 'Firma como presidente del tribunal.'),
+    ],
+    notes: [
+      'El orden importa: tutor, calificadores y, al final, el Decano.',
       'Siempre sobre la última versión firmada y una firma a la vez.',
       'Cada firma electrónica debe poder verificarse.',
     ],
   },
-  role: 'Tutor y calificadores',
+  role: 'Tutor, calificadores y Decano',
 })
 add({
   id: 'biblioteca-decanato',
-  summary: 'Lleva el trabajo firmado a Decanato y espera el aval final de Biblioteca.',
-  title: 'Biblioteca: firma de Decanato y aval final',
+  summary: 'Envía a Biblioteca el trabajo con todas las firmas y recibe el aval final para el repositorio de la UTA.',
+  title: 'Biblioteca: aval final',
   stage: 'biblioteca',
   modalities: work,
-  sourceIds: ['UT-22', 'UT-23'],
+  sourceIds: ['UT-22', 'UT-23', 'BIB-02'],
   dependsOn: ['biblioteca-firmas-docentes'],
-  requirements: [doc('decanato-firma', ['Trabajo firmado por Decanato', 'El Decano firma como presidente del tribunal'], 'tesis-decanato')],
-  outputs: [doc('biblioteca', 'Aval final de Biblioteca', 'biblioteca')],
+  submissionEmail: {
+    to: libraryEmail,
+    subject: 'Aval Final - Trabajo de Titulación {{nombres}}',
+    purpose: 'Remito mi trabajo de titulación con las firmas del tutor, de los calificadores y del señor Decano, para la emisión del aval final de Biblioteca.',
+  },
+  requirements: [
+    doc(
+      'decanato-firma',
+      ['Trabajo con todas las firmas', 'El trabajo con las firmas del tutor, de los dos calificadores y del Decano'],
+      'tesis-decanato',
+    ),
+  ],
+  outputs: [doc('biblioteca', ['Aval final de Biblioteca', 'La aprobación de Biblioteca: tu trabajo queda listo para subir al repositorio de la UTA'], 'biblioteca')],
   guide: {
     steps: [
-      step('send', 'Estudiante', 'Envía la versión con las firmas docentes a decanato.fisei@uta.edu.ec.'),
-      step('sign', 'Decano', 'Firma como presidente del tribunal.'),
-      step('library', 'Biblioteca', 'Valida todas las firmas y emite el aval final.'),
+      step('send', 'Estudiante', `Envía el trabajo con todas las firmas a ${libraryEmail}, con el asunto «Aval Final - Trabajo de Titulación» y tu nombre.`),
+      step('library', 'Biblioteca (Monica Paredes)', 'Valida las firmas y emite el aval final.'),
     ],
     notes: [
+      'Con el aval final, el trabajo queda listo para el repositorio de la UTA.',
       'La portada lleva el mes en que se presentan los papeles para la defensa.',
     ],
   },
-  role: 'Decanato y Biblioteca',
+  role: 'Estudiante y Biblioteca',
 })
 add({
   id: 'dia-hora',

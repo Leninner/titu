@@ -2,6 +2,7 @@ export const thesisCategories = [
   'tesis',
   'tesis-corregido',
   'tesis-firma-estudiante',
+  'tesis-aval-inicial',
   'tesis-firmas-docentes',
   'tesis-decanato',
 ]

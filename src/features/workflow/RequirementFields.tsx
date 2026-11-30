@@ -1,6 +1,7 @@
 import { Field } from '../../components/Field'
 import { InfoTip } from '../../components/InfoTip'
 import type { Requirement, TaskRecord } from '../../domain/types'
+import { RequestButton } from './RequestButton'
 import { numericMaximum, numericRequirementIds } from '../../domain/workflow'
 
 type CheckValue = TaskRecord['requirementChecks'][string]
@@ -82,6 +83,7 @@ export function RequirementFields({
                 <span>{requirement.label}</span>
               </label>
               {requirement.detail && <InfoTip label={requirement.label} text={requirement.detail} />}
+              {(requirement.template || requirement.requestEmail) && <RequestButton requirement={requirement} />}
             </div>
           ))}
         </div>

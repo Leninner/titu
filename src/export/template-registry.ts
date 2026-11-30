@@ -53,6 +53,9 @@ const bodies: Record<string, string[]> = {
   'solicitud-habilitantes': [
     'Yo, {{nombres}}, portador de la cédula de ciudadanía Nro. {{cedula}}, estudiante del {{nivel}} nivel de la carrera de {{carrera}} en el ciclo académico {{ciclo}} me dirijo a usted para solicitarle de la manera más comedida se me otorgue el Certificado de Requisitos Habilitantes.',
   ],
+  'oficio-firma-decano': [
+    `${identity}, solicito muy comedidamente su firma, como Presidente del Tribunal, en la página de aprobación del tribunal de mi trabajo de titulación con el tema: “{{tema}}”, que ya cuenta con las firmas del tutor y de los calificadores designados.`,
+  ],
   'anexo-21': [
     `${identity}, solicito la recalificación del EXAMEN DE GRADO DE CARÁCTER COMPLEXIVO, previo a la obtención del título de {{titulo}}, por el siguiente motivo: {{motivo}}`,
   ],
@@ -74,7 +77,7 @@ const letterStyles: Record<string, Partial<LetterStyle>> = {
 
 function recipientRole(templateId: string) {
   if (/anexo-10|anexo-14|recalificacion-research/.test(templateId)) return 'PRESIDENTE DE CONSEJO DIRECTIVO'
-  if (templateId === 'anexo-15') return 'DECANO'
+  if (['anexo-15', 'oficio-firma-decano'].includes(templateId)) return 'DECANO'
   if (templateId === 'solicitud-habilitantes') return 'COORDINADOR DE LA CARRERA DE {{carrera}}'
   return 'PRESIDENTE DE LA UNIDAD DE TITULACIÓN'
 }

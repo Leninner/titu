@@ -47,6 +47,24 @@ describe('correo preparado', () => {
     expect(email.fullText).not.toContain('Para:')
     expect(email.body).toContain('[Agregar los documentos antes de enviar]')
   })
+  it('usa el destinatario, el asunto y el propósito propios del trámite', () => {
+    const workspace = { ...emptyWorkspace(), profile: { ...newProfile(), nombres: 'María Muñoz' } }
+    const email = buildSubmissionEmail(
+      {
+        ...definition,
+        submissionEmail: {
+          to: 'md.paredes@uta.edu.ec',
+          subject: 'Aval Final - Trabajo de Titulación {{nombres}}',
+          purpose: 'Remito mi trabajo para el aval final.',
+        },
+      },
+      task,
+      workspace,
+    )
+    expect(email.to).toBe('md.paredes@uta.edu.ec')
+    expect(email.subject).toBe('Aval Final - Trabajo de Titulación María Muñoz')
+    expect(email.body).toContain('Remito mi trabajo para el aval final.')
+  })
   it('los informes solicitan revisión al tutor', () => {
     const workspace = { ...emptyWorkspace(), profile: { ...newProfile(), tutor: 'José Núñez' } }
     const email = buildSubmissionEmail(

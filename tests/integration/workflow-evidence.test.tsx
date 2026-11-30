@@ -462,16 +462,43 @@ it('creates the Anexo 11 from the uploaded Anexo 5 and keeps the format notes in
   expect(signed.getByRole('button', { name: /^Subir archivo/ })).toBeTruthy()
 })
 
-it('records the library endorsement as text instead of a file', async () => {
+it('records the library review as text instead of a file', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
   await openTask('biblioteca-revision', 'Biblioteca: revisión del trabajo sin firmas')
 
   fireEvent.click(screen.getByRole('tab', { name: /Resultado/ }))
   expect(screen.queryByRole('article', { name: 'Aval inicial de Biblioteca' })).toBeNull()
   expect(screen.queryByLabelText(/Subir archivo/)).toBeNull()
-  const details = screen.getByRole('textbox', { name: 'Detalles del aval de Biblioteca' }) as HTMLTextAreaElement
+  const details = screen.getByRole('textbox', { name: 'Observaciones de la revisión' }) as HTMLTextAreaElement
   fireEvent.change(details, { target: { value: 'Revisado por Monica Paredes' } })
   expect(details.value).toBe('Revisado por Monica Paredes')
+})
+
+it('prepares the final endorsement email for the librarian with a PDF attachment', async () => {
+  await repository.saveProfile({ ...newProfile(), modalidad: 'research', nombres: 'Ana Pérez' })
+  await openTask('biblioteca-decanato', 'Biblioteca: aval final')
+
+  fireEvent.click(screen.getByRole('tab', { name: /Enviar/ }))
+  expect(screen.getByText('md.paredes@uta.edu.ec')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Copiar destinatario' })).toBeTruthy()
+  expect(screen.getByText('Aval Final - Trabajo de Titulación Ana Pérez')).toBeTruthy()
+  expect(screen.getByText('Adjunta el PDF, sin comprimir')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Descargar ZIP/ })).toBeNull()
+})
+
+it('lists the signatures in order without a send step and offers the letter for the dean', async () => {
+  await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
+  await openTask('biblioteca-firmas-docentes', 'Biblioteca: firmas del tutor, calificadores y Decano')
+
+  expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+    expect.stringContaining('Preparar'), expect.stringContaining('Resultado'),
+  ])
+  expect(screen.getAllByRole('checkbox').map((box) => box.getAttribute('aria-label'))).toEqual([
+    '1. Firma del tutor', '2. Firma del primer calificador', '3. Firma del segundo calificador', '4. Firma del Decano',
+  ])
+  expect(screen.getByRole('button', { name: /Solicitar/ })).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: /Resultado/ }))
+  expect(await screen.findByRole('article', { name: 'Trabajo con todas las firmas' })).toBeTruthy()
 })
 
 it('shows the no-debt validity note and the preliminary pages on the day and hour request', async () => {

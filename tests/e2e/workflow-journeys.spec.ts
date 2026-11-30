@@ -190,7 +190,9 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
       }
       const inputs = inputsOf(definition)
       const outputs = outputsOf(definition)
-      await expect(page.getByRole('tablist')).toHaveCount(inputs.length && !definition.autoComplete ? 1 : 0)
+      const stepped = inputs.length > 0 && !definition.autoComplete
+      await expect(page.getByRole('tablist')).toHaveCount(stepped ? 1 : 0)
+      if (stepped) await openStep(page, 'Preparar')
       await fill(page, inputs, versions)
       await expectRejected(page, inputs, 'similarity', '11')
 

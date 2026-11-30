@@ -2,9 +2,7 @@
 
 ## Purpose
 TBD - created by archiving change anexos-indice. Update Purpose after archive.
-
 ## Requirements
-
 ### Requirement: Índice de anexos
 
 El sistema SHALL mostrar en Anexos una tarjeta por cada formato editable que aplica a la modalidad del estudiante, agrupadas por etapa, con su número, título, quién lo emite y firma, y su estado; SHALL permitir abrirlo o crearlo y descargarlo en Word y PDF desde la tarjeta; y SHALL listar los formatos de referencia como enlaces al final de cada etapa.
@@ -121,7 +119,7 @@ El sistema SHALL mostrar el mapa del proceso con una fila por etapa que aplica a
 #### Scenario: Paso bloqueado por otra etapa
 
 - **WHEN** un estudiante de Proyecto abre Mi proceso sin la calificación completada
-- **THEN** "Biblioteca: firma del estudiante" aparece en la fila Biblioteca con "Necesita: Designación y calificación".
+- **THEN** "Biblioteca: aval inicial" aparece en la fila Biblioteca con "Necesita: Designación y calificación".
 
 ### Requirement: Ocultar etapas completadas
 
@@ -160,3 +158,4 @@ El sistema SHALL conservar un solo archivo por documento: al reemplazarlo o camb
 
 - **WHEN** intenta eliminar un archivo que forma parte de un envío
 - **THEN** el archivo se conserva y se informa que ya se envió.
+

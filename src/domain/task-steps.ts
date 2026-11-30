@@ -1,6 +1,6 @@
 import type { CatalogVersion, TaskRecord, WorkflowDefinition, Workspace } from './types'
 import { ECUADOR_TIME_ZONE } from './dates'
-import { evaluateTask, requirementGap, taskInputs } from './workflow'
+import { evaluateTask, requirementGap, sendsByEmail, taskInputs } from './workflow'
 import { evidenceIdsForTask } from './task-evidence'
 
 export type StepId = 'prepare' | 'send' | 'result'
@@ -82,7 +82,7 @@ export function taskSteps(
   const steps = taskInputs(definition, workspace).length
     ? [
         prepareStep(task, definition, workspace, catalog, ready(), now),
-        ...(definition.inPerson ? [] : [sendStep(task, definition, workspace)]),
+        ...(sendsByEmail(definition) ? [sendStep(task, definition, workspace)] : []),
         result,
       ]
     : [result]

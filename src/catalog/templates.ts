@@ -157,6 +157,19 @@ const specs: [string, string, number | keyof typeof content, Modality[], Templat
     ],
     'Estudiante',
   ],
+  [
+    'oficio-firma-decano',
+    'Oficio al Decano · Firma del trabajo',
+    'EST-02',
+    work,
+    [
+      field('lugar', 'Lugar'),
+      date,
+      field('destinatario', 'Tratamiento y nombre del Decano'),
+      field('celular', 'Teléfono celular', false),
+    ],
+    'Estudiante',
+  ],
 ]
 
 type Placement = Pick<TemplateDefinition, 'stage' | 'issuer' | 'signers' | 'signersByModality'>
@@ -183,6 +196,7 @@ const placements: Record<string, Placement> = {
   'anexo-14-article': { stage: 'sustentacion', issuer: student, signers: student },
   'anexo-14-research': { stage: 'sustentacion', issuer: student, signers: student },
   'anexo-14-complexivo': { stage: 'sustentacion', issuer: student, signers: student },
+  'oficio-firma-decano': { stage: 'sustentacion', issuer: student, signers: student },
   'no-adeudar': { stage: 'sustentacion', issuer: 'Tesorería' },
   'preliminares-article': { stage: 'sustentacion', issuer: student },
   'preliminares-research': { stage: 'sustentacion', issuer: student },

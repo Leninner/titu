@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Copy, Mail, Paperclip } from 'lucide-react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import type { TaskRecord, WorkflowDefinition } from '../../domain/types'
+import { sendsZip } from '../../domain/workflow'
 import { buildSubmissionEmail } from '../../domain/submission-email'
 import { SubmissionZipButton } from './SubmissionZipButton'
 
@@ -21,6 +22,7 @@ export function EmailComposer({
   const [customBody, setCustomBody] = useState<{ body: string; original: string } | null>(null)
   const email = buildSubmissionEmail(definition, task, workspace)
   const body = customBody?.body ?? email.body
+  const recipient = email.to
   const content = `${email.subject}\n${body}`
   const copied = copyReceipt.content === content ? copyReceipt.part : ''
   const copy = (part: string, text: string) =>
@@ -38,6 +40,20 @@ export function EmailComposer({
         <span className="draft-tag">Borrador</span>
       </div>
       <div className="email-meta">
+        {recipient && (
+          <div>
+            <span>Para</span>
+            <strong>{recipient}</strong>
+            <button
+              className="icon-button"
+              title="Copiar destinatario"
+              aria-label="Copiar destinatario"
+              onClick={() => copy('to', recipient)}
+            >
+              {copied === 'to' ? <Check size={15} /> : <Copy size={15} />}
+            </button>
+          </div>
+        )}
         <div>
           <span>Asunto</span>
           <strong>{email.subject}</strong>
@@ -77,19 +93,21 @@ export function EmailComposer({
             ? `${email.attachmentCount} documentos seleccionados`
             : 'Todavía no seleccionaste documentos'}
         </span>
-        <small>Adjunta el ZIP manualmente</small>
+        <small>{sendsZip(definition) ? 'Adjunta el ZIP manualmente' : 'Adjunta el PDF, sin comprimir'}</small>
       </div>
       <div className="email-actions">
         <button className="primary" onClick={() => copy('body', body)}>
           {copied === 'body' ? <Check size={16} /> : <Copy size={16} />}
           {copied === 'body' ? 'Mensaje copiado' : 'Copiar mensaje'}
         </button>
-        <SubmissionZipButton
-          definition={definition}
-          selectedIds={selectedIds}
-          ready={ready}
-          label="Descargar ZIP"
-        />
+        {sendsZip(definition) && (
+          <SubmissionZipButton
+            definition={definition}
+            selectedIds={selectedIds}
+            ready={ready}
+            label="Descargar ZIP"
+          />
+        )}
         {customBody !== null && (
           <button className="text-button" onClick={() => setCustomBody(null)}>
             Restablecer borrador
