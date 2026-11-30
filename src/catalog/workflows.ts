@@ -83,14 +83,18 @@ const enablingCertificate: Requirement = {
   letterAppendices: [{ label: 'cédula', category: 'personal' }],
 }
 const grades = [
-  check('grade-1', ['Nota del primer calificador', 'Sobre 10, según su Anexo 12']),
-  check('grade-2', ['Nota del segundo calificador', 'Sobre 10, según su Anexo 12']),
+  check('grade-1', ['Nota del primer calificador', 'Sobre 10, según su oficio de calificación']),
+  check('grade-2', ['Nota del segundo calificador', 'Sobre 10, según su oficio de calificación']),
 ]
-const gradeReports = doc(
-  'notas',
-  ['Anexo 12 · Calificaciones', 'Calificaciones consignadas por los dos calificadores'],
-  'notas',
-)
+const gradeReports: Requirement = {
+  ...doc(
+    'notas',
+    ['Oficios de calificación', 'Uno por calificador: cada uno consigna su nota en un oficio o memorando propio, con la rúbrica del Anexo 12'],
+    'notas',
+  ),
+  requiredFiles: 2,
+  fileOwner: 'calificador',
+}
 const request = (id: string, text: Label) => doc(id, text, id)
 const approvalResolution = doc(
   'resolucion',
@@ -329,7 +333,7 @@ add({
       step('send', 'Tutor', 'Envía el informe de similitud (máximo 10 %) al Consejo Directivo por Quipux y a tu correo.'),
       step('send', 'Estudiante', 'Envía la solicitud a informacion.fisei@uta.edu.ec dentro de las fechas del calendario académico.'),
       step('council', 'Consejo Directivo', 'Designa el par calificador y sus suplentes, al menos uno con pertinencia en el tema, y te notifica.'),
-      step('grade', 'Calificadores', 'Cada uno consigna su nota en el Anexo 12 dentro de 8 días término.'),
+      step('grade', 'Calificadores', 'Cada uno consigna su nota en un oficio propio, con la rúbrica del Anexo 12, dentro de 8 días término.'),
     ],
     notes: [
       ...sendRules,
@@ -369,7 +373,7 @@ add({
       step('prepare', 'Estudiante', 'Reúne los documentos en PDF con OCR y llena el Anexo 10 dirigido al Presidente del Consejo Directivo.'),
       step('send', 'Estudiante', 'Envía la solicitud a informacion.fisei@uta.edu.ec.'),
       step('council', 'Consejo Directivo', 'Designa a dos calificadores y te notifica.'),
-      step('grade', 'Calificadores', 'Cada uno consigna su nota en el Anexo 12.'),
+      step('grade', 'Calificadores', 'Cada uno consigna su nota en un oficio propio, con la rúbrica del Anexo 12.'),
     ],
     notes: [
       ...sendRules,
@@ -402,7 +406,7 @@ add({
   guide: {
     steps: [
       step('council', 'Consejo Directivo', 'Designa a tus dos calificadores y te notifica.'),
-      step('grade', 'Calificadores', 'Califican tu trabajo en el Anexo 12.'),
+      step('grade', 'Calificadores', 'Cada uno califica tu trabajo en un oficio propio, con la rúbrica del Anexo 12.'),
       step('library', 'Estudiante', 'Con las notas, vuelves a Biblioteca.'),
     ],
     notes: [],
@@ -475,7 +479,7 @@ for (const modality of all) {
   const modalityRequirements =
     modality === 'complexivo'
       ? [attendance, attendanceReport, { ...examResolutions, label: 'Resoluciones del examen' }]
-      : [final, { ...gradeReports, ...labelled(['Calificaciones', 'Las dos notas de los calificadores, con promedio de 7 o más; se piden en la Unidad de Titulación (titulacion_fisei@uta.edu.ec)']) }]
+      : [final, { ...gradeReports, ...labelled(['Oficios de calificación', 'Los dos oficios, uno por calificador, con promedio de 7 o más; se piden en la Unidad de Titulación (titulacion_fisei@uta.edu.ec)']) }]
   add({
     id: `aptitud-legal-${modality}`,
   summary: 'Envía el Anexo 15 con tus documentos y espera el certificado de aptitud legal.',

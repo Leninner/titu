@@ -27,7 +27,7 @@ const names: Record<string, string> = {
   empresa: 'Cumplimiento empresarial',
   similitud: 'Informe de similitud',
   publicacion: 'Aceptación o publicación',
-  notas: 'Calificaciones',
+  notas: 'Oficios de calificación',
   asistencia: 'Asistencia',
   'resolucion-examen': 'Resolución de examen',
   'no-adeudar': 'No adeudar',

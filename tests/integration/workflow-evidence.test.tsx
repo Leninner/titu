@@ -502,3 +502,32 @@ it('completes the no-debt task with just the uploaded form', async () => {
   expect(await card.findByText(/^Vence /)).toBeTruthy()
   expect(card.queryByRole('note')).toBeNull()
 })
+
+it('keeps the grading letters incomplete until there is one per grader', async () => {
+  await repository.saveProfile({ ...newProfile(), modalidad: 'research', aplicaEmpresa: false })
+  const letter = (originalName: string) => repository.addDocumentVersion({
+    file: new Blob([originalName], { type: 'image/png' }),
+    originalName,
+    category: 'notas',
+    signatureStatus: 'reported-signed',
+  })
+  const first = await letter('oficio-1.png')
+  const second = await letter('oficio-2.png')
+  await repository.saveTask({
+    ...emptyTask('aptitud-legal-research'),
+    status: 'preparing',
+    evidenceVersionIds: [first.id],
+  })
+  await openTask('aptitud-legal-research', 'Certificado de aptitud legal')
+
+  const card = () => within(screen.getByRole('article', { name: 'Oficios de calificación' }))
+  expect(card().getByText('1 de 2')).toBeTruthy()
+  expect(card().getByRole('button', { name: 'Agregar el que falta' })).toBeTruthy()
+  cleanup()
+  await repository.saveTask({
+    ...(await repository.loadWorkspace()).tasks.find((task) => task.definitionId === 'aptitud-legal-research')!,
+    evidenceVersionIds: [first.id, second.id],
+  })
+  await openTask('aptitud-legal-research', 'Certificado de aptitud legal')
+  expect(card().getByText('Listo')).toBeTruthy()
+})

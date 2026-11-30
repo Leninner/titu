@@ -75,6 +75,8 @@ function numericGap(requirement: Requirement, task: TaskRecord) {
   return undefined
 }
 
+export const requiredFileCount = (requirement: Requirement) => requirement.requiredFiles ?? 1
+
 function fileGap(
   requirement: Requirement & { category: string },
   selectedIds: string[],
@@ -90,13 +92,17 @@ function fileGap(
           document.id === version.documentId && document.category === requirement.category,
       ),
   )
-  if (!evidence.length) return `Adjuntar: ${requirement.label}`
+  const required = requiredFileCount(requirement)
+  if (!evidence.length)
+    return required > 1 ? `Faltan ${required} de ${required}: ${requirement.label}` : `Adjuntar: ${requirement.label}`
   if (requirement.category === 'mensual')
     return monthlyGaps(monthlyCoverage(evidence, workspace, catalog, !!requirement.signed))[0]
   const signedEvidence = requirement.signed
     ? evidence.filter((version) => version.signatureStatus === 'reported-signed')
     : evidence
-  if (!signedEvidence.length) return `Firma pendiente: ${requirement.label}`
+  if (evidence.length < required)
+    return `Falta ${required - evidence.length} de ${required}: ${requirement.label}`
+  if (signedEvidence.length < required) return `Firma pendiente: ${requirement.label}`
   if (requirement.category === 'no-adeudar') {
     const submissionDate = noDebtSubmissionDate(workspace, now)
     const validities = signedEvidence.map((version) => noDebtValidity(version.issuedOn, submissionDate))

@@ -62,17 +62,27 @@ const applies = (requirement: Requirement, modality: Modality, company: boolean)
   (!requirement.companyOnly || company) &&
   (!requirement.modalities || requirement.modalities.includes(modality))
 
+interface SeededVersion {
+  id: string
+  filenames: string[]
+}
+
 const sample = (id: string) => (id === 'attendance' ? '70' : id === 'similarity' ? '10' : '8')
 
 async function fill(
   page: Page,
   requirements: Requirement[],
-  versions: Record<string, { id: string; filename: string }>,
+  versions: Record<string, SeededVersion>,
 ) {
   for (const requirement of requirements) {
     if (requirement.optional || requirement.category === 'personal') continue
     if (requirement.annex) await page.getByRole('button', { name: 'Crear Anexo 11', exact: true }).click()
-    else if (requirement.category) await evidenceCheckbox(page, versions[requirement.category].filename).check()
+    else if (requirement.category)
+      for (const filename of versions[requirement.category].filenames.slice(0, requirement.requiredFiles ?? 1)) {
+        const shown = page.getByRole('button', { name: `Mostrar ${filename}`, exact: true })
+        if (await shown.count()) await shown.click()
+        await evidenceCheckbox(page, filename).check()
+      }
     else if (['grade-1', 'grade-2', 'similarity', 'attendance'].includes(requirement.id))
       await page.getByLabel(requirement.label, { exact: true }).fill(sample(requirement.id))
     else await page.getByLabel(requirement.label, { exact: true }).check()
@@ -106,15 +116,10 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
       definition.requirements.filter((requirement) => applies(requirement, modality, company))
     const outputsOf = (definition: WorkflowDefinition) =>
       definition.outputs.filter((requirement) => applies(requirement, modality, company))
-    const categories = [
-      ...new Set(
-        definitions.flatMap((definition) =>
-          [...inputsOf(definition), ...outputsOf(definition)]
-            .filter((requirement) => requirement.category && !requirement.optional)
-            .map((requirement) => requirement.category!),
-        ),
-      ),
-    ]
+    const categories: Record<string, number> = {}
+    for (const requirement of definitions.flatMap((definition) => [...inputsOf(definition), ...outputsOf(definition)]))
+      if (requirement.category && !requirement.optional)
+        categories[requirement.category] = Math.max(categories[requirement.category] ?? 1, requirement.requiredFiles ?? 1)
     await page.goto('/')
     const versions = await page.evaluate(
       async ({ modality, company, categories, pdf }) => {
@@ -135,9 +140,11 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
         await repository.saveSetting('dayHourSubmissionDate', '2026-12-10')
         await repository.saveSetting('monthlyFrom', '2026-10')
         await repository.saveSetting('monthlyTo', '2026-10')
-        const seeded: Record<string, { id: string; filename: string }> = {}
-        for (const category of categories) {
-          const filename = `${category}-original.pdf`
+        const seeded: Record<string, { id: string; filenames: string[] }> = {}
+        const copies = Object.entries(categories).flatMap(([category, count]) =>
+          Array.from({ length: count }, (_, index) => ({ category, index })))
+        for (const { category, index } of copies) {
+          const filename = `${category}-original${index ? `-${index + 1}` : ''}.pdf`
           const version = await repository.addDocumentVersion({
             file: new Blob([pdf], { type: 'application/pdf' }),
             originalName: filename,
@@ -154,7 +161,8 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
               },
             }),
           })
-          seeded[category] = { id: version.id, filename }
+          seeded[category] ??= { id: version.id, filenames: [] }
+          seeded[category].filenames.push(filename)
         }
         return seeded
       },

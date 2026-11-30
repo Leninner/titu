@@ -141,11 +141,12 @@ it('requires both grades as received outputs of the grader request, not as input
   workspace.documents.push(
     { id: 'document-designacion', name: 'Designación', category: 'resolucion-designacion', createdAt: '' },
     { id: 'document-notas', name: 'Notas', category: 'notas', createdAt: '' },
+    { id: 'document-notas-2', name: 'Notas 2', category: 'notas', createdAt: '' },
   )
-  workspace.versions.push(version('designacion'), version('notas'))
+  workspace.versions.push(version('designacion'), version('notas'), version('notas-2'))
   const task = {
     ...emptyTask('calificadores-research'),
-    outputVersionIds: ['designacion', 'notas'],
+    outputVersionIds: ['designacion', 'notas', 'notas-2'],
     requirementChecks: { 'grade-1': 6, 'grade-2': 7 },
   }
   const evaluation = evaluateTask(task, workspace, catalog)

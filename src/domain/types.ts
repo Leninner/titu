@@ -163,6 +163,8 @@ export interface Requirement {
   companyOnly?: boolean
   signed?: boolean
   category?: string
+  requiredFiles?: number
+  fileOwner?: string
   submissionName?: string
   optional?: boolean
   text?: boolean

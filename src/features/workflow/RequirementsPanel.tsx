@@ -6,6 +6,7 @@ import { EvidencePreview } from '../../components/EvidencePreview'
 import { InfoTip } from '../../components/InfoTip'
 import { errorMessage } from '../../components/download'
 import { multiFileCategories } from '../../domain/file-names'
+import { requiredFileCount } from '../../domain/workflow'
 import { RequestButton } from './RequestButton'
 import { NoDebtDates } from './NoDebtDates'
 import type { EvidenceRevision } from './evidence-actions'
@@ -59,20 +60,32 @@ function requirementState(
     (version) => !requirement.signed || version.signatureStatus === 'reported-signed',
   )
   const submissionDate = noDebtSubmissionDate(workspace)
-  const ready = signed.some((version) =>
+  const valid = signed.filter((version) =>
     !recordsValidity(requirement.category) ||
     noDebtValidity(version.issuedOn, submissionDate).status !== 'expired')
+  const required = requiredFileCount(requirement)
+  const ready = valid.length >= required
   const status: Status = ready ? 'done' : selected.length ? 'partial' : 'pending'
   const statusText = ready
     ? 'Listo'
-    : signed.length
-      ? 'Vencido'
-      : selected.length
-        ? 'Confirmar firma'
-        : requirement.optional ? 'Opcional' : 'Pendiente'
-  return { requirement, selected, available, multiple, replacing, status, statusText, submissionDate }
+    : selected.length < required && required > 1
+      ? `${selected.length} de ${required}`
+      : !selected.length
+        ? requirement.optional ? 'Opcional' : 'Pendiente'
+        : signed.length < selected.length
+          ? 'Confirmar firma'
+          : 'Vencido'
+  const missingFiles = Math.max(required - selected.length, 0)
+  return { requirement, selected, available, multiple, replacing, status, statusText, submissionDate, required, missingFiles }
 }
 type RequirementState = ReturnType<typeof requirementState>
+
+const acceptedFormats = 'PDF, Word, JPG o PNG'
+const uploadText = (required: number) => (required > 1 ? `Subir ${required} archivos` : 'Subir archivo')
+const formatsText = (requirement: Requirement) =>
+  requirement.fileOwner ? `Uno por ${requirement.fileOwner} · ${acceptedFormats}` : acceptedFormats
+const addFileText = (missingFiles: number) =>
+  missingFiles === 1 ? 'Agregar el que falta' : 'Agregar otro archivo'
 
 const StatusIcon = { done: CircleCheck, partial: CircleAlert, pending: Circle }
 
@@ -288,7 +301,7 @@ function Viewer({
                 </button>
               ) : (
                 <button type="button" className="req-button" disabled={uploading} onClick={() => onPick()}>
-                  <Plus size={15} aria-hidden="true" /> {uploading ? 'Guardando…' : 'Agregar otro archivo'}
+                  <Plus size={15} aria-hidden="true" /> {uploading ? 'Guardando…' : addFileText(state.missingFiles)}
                 </button>
               )}
             </div>
@@ -312,8 +325,8 @@ function Viewer({
       ) : (
         <button type="button" className="req-drop" disabled={uploading} onClick={() => onPick()}>
           <Upload size={22} aria-hidden="true" />
-          <strong>{uploading ? 'Guardando…' : 'Subir archivo'}</strong>
-          <span>PDF, Word, JPG o PNG</span>
+          <strong>{uploading ? 'Guardando…' : uploadText(state.required)}</strong>
+          <span>{formatsText(requirement)}</span>
         </button>
       )}
       {dragging && (

@@ -318,3 +318,28 @@ it('starts a new profile working in a company so Empresa al 100 % is requested',
   w.profile.aplicaEmpresa = false
   expect(taskInputs(graders, w).map((item) => item.label)).not.toContain('Empresa al 100 %')
 })
+it('asks for one grading letter per grader before accepting the grades', () => {
+  const letters: WorkflowDefinition = {
+    ...definition,
+    id: 'letters',
+    requirements: [{ id: 'notas', label: 'Oficios de calificación', category: 'notas', signed: true, requiredFiles: 2 }],
+  }
+  const letterCatalog = { ...catalog, workflowDefinitions: [letters] }
+  const w = workspace()
+  const letter = (id: string, signed: boolean) => ({
+    id, documentId: `document-${id}`, blobId: id, originalName: `${id}.pdf`,
+    mime: 'application/pdf', size: 10, sha256: '', createdAt: '2026-11-30T10:00:00Z',
+    signatureStatus: signed ? 'reported-signed' as const : 'unsigned' as const,
+    textualPdfStatus: 'unknown' as const,
+  })
+  w.documents = ['first', 'second', 'draft'].map((id) => (
+    { id: `document-${id}`, name: id, category: 'notas', createdAt: '' }
+  ))
+  w.versions = [letter('first', true), letter('second', true), letter('draft', false)]
+  const missing = (evidenceVersionIds: string[]) =>
+    evaluateTask({ ...task(), definitionId: 'letters', evidenceVersionIds }, w, letterCatalog).missingRequirements
+  expect(missing([])).toEqual(['Faltan 2 de 2: Oficios de calificación'])
+  expect(missing(['first'])).toEqual(['Falta 1 de 2: Oficios de calificación'])
+  expect(missing(['first', 'draft'])).toEqual(['Firma pendiente: Oficios de calificación'])
+  expect(missing(['first', 'second'])).toEqual([])
+})

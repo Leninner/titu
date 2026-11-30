@@ -34,7 +34,7 @@ const systemNames: Record<string, string> = {
   publicacion: 'Aceptación o publicación',
   articulo: 'Artículo académico',
   preliminares: 'Preliminares',
-  notas: 'Calificaciones',
+  notas: 'Oficio de calificación',
   asistencia: 'Informe de asistencia',
   'resolucion-examen': 'Resolución de examen',
   'no-adeudar': 'Certificado de no adeudar',

@@ -142,6 +142,7 @@ describe('institutional catalog', () => {
     expect(requirement('habilitantes').detail).toContain('segunda lengua')
     expect(requirement('habilitantes').requestEmail?.to).toBe('informacion.fisei@uta.edu.ec')
     expect(requirement('notas').detail).toContain('promedio de 7')
+    expect(requirement('notas')).toMatchObject({ label: 'Oficios de calificación', requiredFiles: 2 })
   })
   it('warns about the no-debt validity only in its own process and in the day and hour request', () => {
     const noticeOf = (workflowId: string) =>
