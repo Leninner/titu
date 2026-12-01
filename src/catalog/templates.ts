@@ -17,6 +17,14 @@ const letter = [
   field('telefono', 'Teléfono convencional', false),
   field('celular', 'Teléfono celular', false),
 ]
+const coordinatorLetter = [
+  field('lugar', 'Lugar'),
+  date,
+  field('destinatario', 'Tratamiento y nombre del Coordinador de Carrera'),
+  field('nivel', 'Nivel que cursas'),
+  field('ciclo', 'Ciclo académico'),
+  field('celular', 'Teléfono celular', false),
+]
 const companyLetter = letter.filter((item) => !['telefono', 'celular'].includes(item.key))
 const report = [
   date,
@@ -142,19 +150,13 @@ const specs: [string, string, number | keyof typeof content, Modality[], Templat
     [...letter, field('motivo', 'Motivo de recalificación', true, 'textarea')],
     'Estudiante',
   ],
+  ['solicitud-habilitantes', 'Solicitud de requisitos habilitantes', 'EST-01', all, coordinatorLetter, 'Estudiante'],
   [
-    'solicitud-habilitantes',
-    'Solicitud de requisitos habilitantes',
-    'EST-01',
+    'solicitud-habilitantes-record',
+    'Solicitud de requisitos habilitantes y récord académico',
+    'EST-03',
     all,
-    [
-      field('lugar', 'Lugar'),
-      date,
-      field('destinatario', 'Tratamiento y nombre del Coordinador de Carrera'),
-      field('nivel', 'Nivel que cursas'),
-      field('ciclo', 'Ciclo académico'),
-      field('celular', 'Teléfono celular', false),
-    ],
+    coordinatorLetter,
     'Estudiante',
   ],
   [
@@ -196,6 +198,7 @@ const placements: Record<string, Placement> = {
   'anexo-14-article': { stage: 'sustentacion', issuer: student, signers: student },
   'anexo-14-research': { stage: 'sustentacion', issuer: student, signers: student },
   'anexo-14-complexivo': { stage: 'sustentacion', issuer: student, signers: student },
+  'solicitud-habilitantes-record': { stage: 'sustentacion', issuer: student, signers: student },
   'oficio-firma-decano': { stage: 'sustentacion', issuer: student, signers: student },
   'no-adeudar': { stage: 'sustentacion', issuer: 'Tesorería' },
   'preliminares-article': { stage: 'sustentacion', issuer: student },

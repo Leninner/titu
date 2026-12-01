@@ -384,5 +384,17 @@
       "marginBottom": 70.85
     },
     "geometryVerified": false
+  },
+  "EST-03": {
+    "text": "Lugar, dd de mes de aaaa\n\n\n(Tratamiento)\n(Nombres del Coordinador de Carrera)\nCOORDINADOR DE LA CARRERA DE ……………\nFACULTAD DE INGENIERÍA EN SISTEMAS ELECTRONICA E INDUSTRIAL\nPresente\n\n\nYo, (Nombres completos del estudiante), portador de la cédula de ciudadanía Nro. ……………, estudiante del …… nivel de la carrera de …………… en el ciclo académico …………… me dirijo a usted para solicitarle de la manera más comedida se me otorgue el Certificado de Requisitos Habilitantes y mi Récord Académico actualizado.\nSolicito el récord académico por este medio debido a que el que se obtiene del sistema no es válido por el momento para el trámite del Certificado de Aptitud Legal, al encontrarme en proceso de titulación.\nPor la favorable atención que se dé al presente, agradezco y suscribo.\nAtentamente,\n\n\n……………………………\n(Nombres completos del estudiante)\n(Cédula)\n(Teléfono celular)\n(Correo institucional)\n\nAdj: copia de la cédula de ciudadanía.\n",
+    "geometry": {
+      "width": 595.3,
+      "height": 841.9,
+      "marginX": 85.05,
+      "marginY": 70.85,
+      "marginRight": 85.05,
+      "marginBottom": 70.85
+    },
+    "geometryVerified": false
   }
 }

@@ -163,3 +163,23 @@ it('writes the enabling requirements request to the career coordinator with a pl
     'estudiante@example.test',
   ])
 })
+
+it('asks the career coordinator for the enabling requirements and the academic record in one letter', () => {
+  const draft = annexFixture('solicitud-habilitantes-record')
+  draft.fields = { ...draft.fields, nivel: 'noveno', ciclo: 'julio – diciembre 2026', celular: '0991234567' }
+  const model = buildDocumentModel(draft)
+  const letter = model.paragraphs.map((item) => item.text)
+  expect(letter).toContain('COORDINADOR DE LA CARRERA DE SOFTWARE')
+  expect(letter).not.toContain('De mi consideración:')
+  expect(letter.join(' ')).toContain(
+    'se me otorgue el Certificado de Requisitos Habilitantes y mi Récord Académico actualizado',
+  )
+  expect(letter.join(' ')).toContain('al encontrarme en proceso de titulación')
+  expect(model.guidance).toEqual(['Adj: copia de la cédula de ciudadanía.'])
+  expect(model.signature.slice(2).map((item) => item.text)).toEqual([
+    'María Muñoz Vásquez',
+    '0000000000',
+    '0991234567',
+    'estudiante@example.test',
+  ])
+})

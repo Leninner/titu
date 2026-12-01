@@ -1,9 +1,11 @@
-import { deanTemplateIds } from '../catalog/authorities'
+import { coordinatorTemplateIds, deanTemplateIds } from '../catalog/authorities'
 import { templates } from '../catalog/templates'
 import content from '../catalog/templates/source-content.json'
 
 const identity =
   '{{nombres}} con cédula de ciudadanía No. {{cedula}}, estudiante de la Carrera de {{carrera}}, de la {{facultad}}'
+const coordinatorRequest =
+  'Yo, {{nombres}}, portador de la cédula de ciudadanía Nro. {{cedula}}, estudiante del {{nivel}} nivel de la carrera de {{carrera}} en el ciclo académico {{ciclo}} me dirijo a usted para solicitarle de la manera más comedida'
 const bodies: Record<string, string[]> = {
   'anexo-1': [
     `${identity}, solicito lo siguiente:`,
@@ -51,8 +53,10 @@ const bodies: Record<string, string[]> = {
   'anexo-15': [
     `${identity}, solicito se me extienda el CERTIFICADO DE APTITUD LEGAL, documento que requiero para continuar con mi proceso de titulación, bajo la modalidad {{modalidad}}.`,
   ],
-  'solicitud-habilitantes': [
-    'Yo, {{nombres}}, portador de la cédula de ciudadanía Nro. {{cedula}}, estudiante del {{nivel}} nivel de la carrera de {{carrera}} en el ciclo académico {{ciclo}} me dirijo a usted para solicitarle de la manera más comedida se me otorgue el Certificado de Requisitos Habilitantes.',
+  'solicitud-habilitantes': [`${coordinatorRequest} se me otorgue el Certificado de Requisitos Habilitantes.`],
+  'solicitud-habilitantes-record': [
+    `${coordinatorRequest} se me otorgue el Certificado de Requisitos Habilitantes y mi Récord Académico actualizado.`,
+    'Solicito el récord académico por este medio debido a que el que se obtiene del sistema no es válido por el momento para el trámite del Certificado de Aptitud Legal, al encontrarme en proceso de titulación.',
   ],
   'oficio-firma-decano': [
     `${identity}, solicito muy comedidamente su firma, como Presidente del Tribunal, en la página de aprobación del tribunal de mi trabajo de titulación con el tema: “{{tema}}”, que ya cuenta con las firmas del tutor y de los calificadores designados.`,
@@ -70,16 +74,17 @@ export interface LetterStyle {
 }
 
 const studentLetter: LetterStyle = { careerLine: false, presente: true, salutation: true, closing: true, signer: 'student' }
+const coordinatorLetter: Partial<LetterStyle> = { salutation: false, signer: 'plain' }
 const letterStyles: Record<string, Partial<LetterStyle>> = {
   'anexo-3': { careerLine: true, presente: false, salutation: false, closing: false, signer: 'company' },
   'cumplimiento-empresarial': { careerLine: true, salutation: false, closing: false, signer: 'company' },
-  'solicitud-habilitantes': { salutation: false, signer: 'plain' },
+  ...Object.fromEntries(coordinatorTemplateIds.map((id) => [id, coordinatorLetter])),
 }
 
 function recipientRole(templateId: string) {
   if (/anexo-10|anexo-14|recalificacion-research/.test(templateId)) return 'PRESIDENTE DE CONSEJO DIRECTIVO'
   if (deanTemplateIds.includes(templateId)) return 'DECANO'
-  if (templateId === 'solicitud-habilitantes') return 'COORDINADOR DE LA CARRERA DE {{carrera}}'
+  if (coordinatorTemplateIds.includes(templateId)) return 'COORDINADOR DE LA CARRERA DE {{carrera}}'
   return 'PRESIDENTE DE LA UNIDAD DE TITULACIÓN'
 }
 

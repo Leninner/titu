@@ -42,7 +42,7 @@ async function openRequest(page: Page, workflowId: string, label: string) {
 
 test('el correo de habilitantes no presenta la cédula como adjunto', async ({ page }) => {
   await seedProfile(page, true)
-  const email = await openRequest(page, 'aptitud-legal-article', 'Requisitos habilitantes')
+  const email = await openRequest(page, 'propuesta', 'Requisitos habilitantes')
   await expect(email.getByText('Solicitud de certificado de requisitos habilitantes – Lenin Mazabanda')).toBeVisible()
   await expect(email.locator('.request-email-body')).toContainText('Atentamente,\nLenin Mazabanda')
   await expect(email).toContainText('Adjunta: Solicitud firmada en PDF')
@@ -51,7 +51,7 @@ test('el correo de habilitantes no presenta la cédula como adjunto', async ({ p
 
 test('sin cédula en Documentos el PDF avisa que falta y enlaza a Documentos', async ({ page }) => {
   await seedProfile(page)
-  await openRequest(page, 'aptitud-legal-article', 'Requisitos habilitantes')
+  await openRequest(page, 'propuesta', 'Requisitos habilitantes')
   await expect(page.getByRole('link', { name: 'Falta cédula' })).toHaveAttribute('href', '#/documentos')
   await expect(page.getByRole('button', { name: 'Descargar PDF', exact: true })).toBeVisible()
 })
@@ -65,12 +65,44 @@ test('un correo sin anexos no muestra avisos de anexos', async ({ page }) => {
 
 test('el PDF de la solicitud de habilitantes une la cédula después de la firma', async ({ page }, info) => {
   await seedProfile(page, true)
-  await openRequest(page, 'aptitud-legal-article', 'Requisitos habilitantes')
+  await openRequest(page, 'propuesta', 'Requisitos habilitantes')
   await page.getByRole('textbox', { name: 'Tratamiento y nombre del Coordinador de Carrera' }).fill('Ing. Coordinador')
   await page.getByRole('textbox', { name: 'Nivel que cursas' }).fill('noveno')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar PDF + cédula' }).click()
   const path = info.outputPath('solicitud.pdf')
+  await (await download).saveAs(path)
+  const merged = await PDFDocument.load(await readFile(path))
+  expect(merged.getPageCount()).toBe(2)
+})
+
+test('el récord académico se pide con un oficio que también solicita los habilitantes', async ({ page }) => {
+  await seedProfile(page)
+  const email = await openRequest(page, 'aptitud-legal-article', 'Récord académico')
+  await expect(email).toContainText('Para informacion.fisei@uta.edu.ec')
+  await expect(email.getByText('Solicitud de requisitos habilitantes y récord académico – Lenin Mazabanda')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Solicitud de requisitos habilitantes y récord académico' })).toContainText(
+    'Certificado de Requisitos Habilitantes y mi Récord Académico actualizado',
+  )
+  await expect(page.getByRole('dialog')).toContainText('al encontrarme en proceso de titulación')
+  await expect(page.getByRole('link', { name: 'Falta cédula' })).toHaveAttribute('href', '#/documentos')
+})
+
+test('en aptitud legal los requisitos habilitantes se piden con el mismo oficio del récord', async ({ page }) => {
+  await seedProfile(page)
+  const email = await openRequest(page, 'aptitud-legal-article', 'Requisitos habilitantes')
+  await expect(email.getByText('Solicitud de requisitos habilitantes y récord académico – Lenin Mazabanda')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Solicitud de requisitos habilitantes y récord académico' })).toBeVisible()
+})
+
+test('el PDF del oficio de habilitantes y récord une la cédula después de la firma', async ({ page }, info) => {
+  await seedProfile(page, true)
+  await openRequest(page, 'aptitud-legal-article', 'Récord académico')
+  await page.getByRole('textbox', { name: 'Tratamiento y nombre del Coordinador de Carrera' }).fill('Ing. Coordinador')
+  await page.getByRole('textbox', { name: 'Nivel que cursas' }).fill('noveno')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar PDF + cédula' }).click()
+  const path = info.outputPath('oficio.pdf')
   await (await download).saveAs(path)
   const merged = await PDFDocument.load(await readFile(path))
   expect(merged.getPageCount()).toBe(2)

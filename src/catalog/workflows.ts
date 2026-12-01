@@ -67,21 +67,36 @@ const legalCertificate = doc(
   ['Certificado de aptitud legal', 'Emitido por Secretaría; es distinto de la solicitud Anexo 15'],
   'aptitud-legal',
 )
-const enablingCertificate: Requirement = {
-  ...doc('habilitantes', ['Requisitos habilitantes', 'Certificado actualizado, emitido por Coordinación de Carrera'], 'habilitantes'),
-  template: 'solicitud-habilitantes',
+const idCardAppendix = { letterAppendices: [{ label: 'cédula', category: 'personal' }] }
+const coordinationRequest = (subject: string, documents: string) => ({
   requestEmail: {
     to: 'informacion.fisei@uta.edu.ec',
-    subject: 'Solicitud de certificado de requisitos habilitantes – {{nombreCorto}}',
+    subject: `${subject} – {{nombreCorto}}`,
     paragraphs: [
       'Estimados señores:',
       'Reciban un cordial saludo.',
-      'Solicito de la manera más comedida su apoyo con la emisión del certificado de requisitos habilitantes.',
+      `Solicito de la manera más comedida su apoyo con la emisión ${documents}.`,
       'Quedo atento a su confirmación.',
     ],
     attach: 'Solicitud firmada en PDF',
   },
-  letterAppendices: [{ label: 'cédula', category: 'personal' }],
+  ...idCardAppendix,
+})
+const enablingCertificate: Requirement = {
+  ...doc('habilitantes', ['Requisitos habilitantes', 'Certificado actualizado, emitido por Coordinación de Carrera'], 'habilitantes'),
+  template: 'solicitud-habilitantes',
+  ...coordinationRequest('Solicitud de certificado de requisitos habilitantes', 'del certificado de requisitos habilitantes'),
+}
+const enablingAndRecordRequest = {
+  template: 'solicitud-habilitantes-record',
+  ...coordinationRequest(
+    'Solicitud de requisitos habilitantes y récord académico',
+    'del certificado de requisitos habilitantes y de mi récord académico actualizado, ya que el récord que se obtiene del sistema no me sirve por el momento al encontrarme en proceso de titulación',
+  ),
+}
+const academicRecord: Requirement = {
+  ...doc('record', ['Récord académico', 'Actualizado y obtenido del sistema, con la matrícula en titulación del período actual con la leyenda «En proceso». Si el del sistema no te sirve porque estás en proceso de titulación, pídelo con «Solicitar» al Coordinador de Carrera por informacion.fisei@uta.edu.ec; el mismo oficio pide los requisitos habilitantes'], 'record'),
+  ...enablingAndRecordRequest,
 }
 const grades = [
   check('grade-1', ['Nota del primer calificador', 'Sobre 10, según su oficio de calificación']),
@@ -483,7 +498,7 @@ for (const modality of all) {
     title: 'Certificado de aptitud legal',
     stage: 'aptitud',
     modalities: [modality],
-    sourceIds: ['UT-21'],
+    sourceIds: ['UT-21', 'EST-03'],
     dependsOn: [
       'no-adeudar',
       modality === 'complexivo' ? 'complexivo' : `calificadores-${modality}`,
@@ -494,10 +509,11 @@ for (const modality of all) {
         template: 'anexo-15',
       },
       { ...personal, ...labelled(['Cédula y papeleta de votación', 'Actualizadas, a color, en un solo archivo legible y en tamaño real']) },
-      doc('record', ['Récord académico', 'Actualizado y obtenido del sistema, con la matrícula en titulación del período actual con la leyenda «En proceso». Si tus datos no están en el sistema, se pide al Coordinador de Carrera por informacion.fisei@uta.edu.ec'], 'record'),
+      academicRecord,
       {
         ...enablingCertificate,
-        ...labelled(['Requisitos habilitantes', 'Certificado actualizado de Coordinación de Carrera con la matrícula en noveno «En proceso», las asignaturas aprobadas y por aprobar, las fechas de inicio y fin de estudios, y la aprobación de segunda lengua, cultura física, prácticas laborales, servicio comunitario y modalidad y propuesta de titulación']),
+        ...labelled(['Requisitos habilitantes', 'Certificado actualizado de Coordinación de Carrera con la matrícula en noveno «En proceso», las asignaturas aprobadas y por aprobar, las fechas de inicio y fin de estudios, y la aprobación de segunda lengua, cultura física, prácticas laborales, servicio comunitario y modalidad y propuesta de titulación. Se pide con «Solicitar» en el mismo oficio que el récord académico']),
+        ...enablingAndRecordRequest,
       },
       noDebt,
       ...modalityRequirements,
@@ -628,7 +644,7 @@ add({
         ],
         attach: 'Oficio firmado con la cédula y el trabajo con las firmas del tutor y de los calificadores, en PDF',
       },
-      letterAppendices: [{ label: 'cédula', category: 'personal' }],
+      ...idCardAppendix,
     },
   ],
   outputs: [

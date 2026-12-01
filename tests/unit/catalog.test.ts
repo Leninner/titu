@@ -12,7 +12,7 @@ describe('institutional catalog', () => {
     }
   })
   it('has 18 distinct editable variants and resolvable source extracts', () => {
-    expect(catalog.templates.filter((template) => template.kind === 'editable')).toHaveLength(18)
+    expect(catalog.templates.filter((template) => template.kind === 'editable')).toHaveLength(19)
     for (const list of [
       catalog.templates,
       catalog.workflowDefinitions,
@@ -122,9 +122,10 @@ describe('institutional catalog', () => {
     ])
   })
   it('asks for the enabling requirements certificate with its request letter and email', () => {
-    const enabling = catalog.workflowDefinitions.flatMap((definition) =>
-      definition.requirements.filter((requirement) => requirement.category === 'habilitantes'))
-    expect(enabling.length).toBeGreaterThanOrEqual(3)
+    const enabling = catalog.workflowDefinitions
+      .filter((definition) => !definition.id.startsWith('aptitud-legal'))
+      .flatMap((definition) => definition.requirements.filter((requirement) => requirement.category === 'habilitantes'))
+    expect(enabling.length).toBeGreaterThanOrEqual(2)
     for (const requirement of enabling) {
       expect(requirement.template).toBe('solicitud-habilitantes')
       expect(requirement.requestEmail?.subject).toBe('Solicitud de certificado de requisitos habilitantes – {{nombreCorto}}')
@@ -139,6 +140,22 @@ describe('institutional catalog', () => {
     expect(requirement('solicitud-aptitud').template).toBe('anexo-15')
     expect(requirement('personal').detail).toContain('a color')
     expect(requirement('record').detail).toContain('Coordinador de Carrera')
+    expect(requirement('record')).toMatchObject({
+      template: 'solicitud-habilitantes-record',
+      requestEmail: {
+        to: 'informacion.fisei@uta.edu.ec',
+        subject: 'Solicitud de requisitos habilitantes y récord académico – {{nombreCorto}}',
+        attach: 'Solicitud firmada en PDF',
+      },
+      letterAppendices: [{ label: 'cédula', category: 'personal' }],
+    })
+    expect(requirement('record').requestEmail!.paragraphs.join('\n')).toContain('proceso de titulación')
+    expect(requirement('habilitantes')).toMatchObject({
+      template: 'solicitud-habilitantes-record',
+      requestEmail: requirement('record').requestEmail,
+      letterAppendices: [{ label: 'cédula', category: 'personal' }],
+    })
+    expect(aptitude.sourceIds).toContain('EST-03')
     expect(requirement('habilitantes').detail).toContain('segunda lengua')
     expect(requirement('habilitantes').requestEmail?.to).toBe('informacion.fisei@uta.edu.ec')
     expect(requirement('notas').detail).toContain('promedio de 7')

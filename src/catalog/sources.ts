@@ -239,4 +239,11 @@ export const sources: Source[] = [
     version: '2026-11-30',
     excerptUrl: '/sources/EST-02.txt',
   },
+  {
+    id: 'EST-03',
+    name: 'Modelo de solicitud de requisitos habilitantes y récord académico, redactado en la aplicación',
+    sha256: '3d5358c34493c5e97f087c5f13720cae4f9f519a8612b6fe50f59efcc44f797a',
+    version: '2026-12-01',
+    excerptUrl: '/sources/EST-03.txt',
+  },
 ]

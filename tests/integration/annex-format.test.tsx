@@ -183,7 +183,7 @@ it('requests the enabling requirements certificate with a ready email and letter
   })
   const writeText = vi.fn(async () => undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  window.history.replaceState(null, '', '#/proceso/aptitud-legal-research')
+  window.history.replaceState(null, '', '#/proceso/propuesta')
   render(
     <WorkspaceProvider>
       <AppShell />
@@ -268,7 +268,7 @@ it('lets the student review a request marked after a profile change and download
   await repository.saveProfile(profile)
   URL.createObjectURL = vi.fn(() => 'blob:habilitantes')
   URL.revokeObjectURL = vi.fn()
-  window.history.replaceState(null, '', '#/proceso/aptitud-legal-research')
+  window.history.replaceState(null, '', '#/proceso/propuesta')
   const openRequest = async () => {
     render(
       <WorkspaceProvider>
