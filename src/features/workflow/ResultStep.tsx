@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import { catalog } from '../../catalog'
 import { outputUsage, unavailableAsOutput } from '../../domain/output-chain'
@@ -34,6 +34,7 @@ export function ResultStep({
   missingInputs,
   missingOutputs,
   canComplete,
+  lead,
   files,
   onTaskChange,
   onComplete,
@@ -46,6 +47,7 @@ export function ResultStep({
   missingInputs: string[]
   missingOutputs: string[]
   canComplete: boolean
+  lead?: ReactNode
   files: FileHandlers
   onTaskChange: (task: TaskRecord) => void
   onComplete: () => void
@@ -56,18 +58,22 @@ export function ResultStep({
   const [observation, setObservation] = useState<string>()
   const documents = fileRequirements(outputs)
   const unavailableIds = unavailableAsOutput(task.id, workspace)
+  const panel = (
+    <RequirementsPanel
+      requirements={documents}
+      selectedIds={task.outputVersionIds}
+      anchorPrefix="task-output"
+      layout="cards"
+      purpose="result"
+      usage={usageTitles(outputs, definition, workspace)}
+      excludedIds={unavailableIds}
+      {...files}
+    />
+  )
+  const missing = lead ? [...missingInputs, ...missingOutputs] : missingInputs
   return (
     <>
-      <RequirementsPanel
-        requirements={documents}
-        selectedIds={task.outputVersionIds}
-        anchorPrefix="task-output"
-        layout="cards"
-        purpose="result"
-        usage={usageTitles(outputs, definition, workspace)}
-        excludedIds={unavailableIds}
-        {...files}
-      />
+      {lead ? <div className="signature-step">{lead}{panel}</div> : panel}
       <RequirementFields
         requirements={outputs}
         task={task}
@@ -75,8 +81,8 @@ export function ResultStep({
         onChange={(id, value) =>
           onTaskChange({ ...task, requirementChecks: { ...task.requirementChecks, [id]: value } })}
       />
-      {task.status !== 'completed' && (missingInputs.length > 0
-        ? <MissingList title="Falta en la entrega" items={missingInputs} />
+      {task.status !== 'completed' && (missing.length > 0
+        ? <MissingList title={lead ? 'Falta para completar' : 'Falta en la entrega'} items={missing} />
         : missingOutputs.length > 0 && <MissingList title="Falta para completar" items={missingOutputs} />)}
       {observation !== undefined && (
         <div className="task-observation">

@@ -486,19 +486,25 @@ it('prepares the final endorsement email for the librarian with a PDF attachment
   expect(screen.queryByRole('button', { name: /Descargar ZIP/ })).toBeNull()
 })
 
-it('lists the signatures in order without a send step and offers the letter for the dean', async () => {
+it('gathers the signatures and the signed work in one view and marks them all at once', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
   await openTask('biblioteca-firmas-docentes', 'Biblioteca: firmas del tutor, calificadores y Decano')
 
-  expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-    expect.stringContaining('Preparar'), expect.stringContaining('Resultado'),
-  ])
-  expect(screen.getAllByRole('checkbox').map((box) => box.getAttribute('aria-label'))).toEqual([
+  expect(screen.queryAllByRole('tab')).toEqual([])
+  const list = within(screen.getByRole('region', { name: 'Firmas del trabajo' }))
+  expect(list.getAllByRole('checkbox').map((box) => box.getAttribute('aria-label'))).toEqual([
     '1. Firma del tutor', '2. Firma del primer calificador', '3. Firma del segundo calificador', '4. Firma del Decano',
   ])
-  expect(screen.getByRole('button', { name: /Solicitar/ })).toBeTruthy()
-  fireEvent.click(screen.getByRole('tab', { name: /Resultado/ }))
-  expect(await screen.findByRole('article', { name: 'Trabajo con todas las firmas' })).toBeTruthy()
+  expect(list.getByText(/Ing\. Franklin Oswaldo Mayorga Mayorga, Mg\./)).toBeTruthy()
+  expect(list.getByRole('button', { name: /Solicitar/ })).toBeTruthy()
+  expect(screen.getByRole('article', { name: 'Trabajo con todas las firmas' })).toBeTruthy()
+
+  fireEvent.click(list.getByRole('button', { name: 'Marcar todas' }))
+  await waitFor(async () =>
+    expect((await repository.loadWorkspace()).tasks.find((task) => task.definitionId === 'biblioteca-firmas-docentes')?.requirementChecks)
+      .toMatchObject({ 'tutor-firma': true, 'calificador-1-firma': true, 'calificador-2-firma': true, 'decanato-firma': true }))
+  expect(await list.findByText('4 de 4')).toBeTruthy()
+  expect(list.getByRole('button', { name: 'Desmarcar todas' })).toBeTruthy()
 })
 
 it('shows the no-debt validity note and the preliminary pages on the day and hour request', async () => {

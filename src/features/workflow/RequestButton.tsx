@@ -3,7 +3,7 @@ import { FilePen, Send, TriangleAlert } from 'lucide-react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import { catalog } from '../../catalog'
 import { Dialog } from '../../components/Dialog'
-import { createRequestDraft, withCurrentProfile } from '../../domain/annex'
+import { createRequestDraft, withCurrentProfile, withDeanRecipient } from '../../domain/annex'
 import { ecuadorDate } from '../../domain/dates'
 import type { AnnexDraft, Requirement, StudentProfile, Workspace } from '../../domain/types'
 import { latestDraft } from '../../domain/workflow'
@@ -14,7 +14,7 @@ import { appendixStates, loadAppendixFiles, type AppendixState } from './request
 
 function currentDraft(templateId: string, profile: StudentProfile, workspace: Workspace, draft?: AnnexDraft) {
   return draft
-    ? withCurrentProfile(draft, profile)
+    ? withDeanRecipient(withCurrentProfile(draft, profile))
     : createRequestDraft(templateId, profile, ecuadorDate(), workspace.drafts)
 }
 

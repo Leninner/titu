@@ -1,3 +1,4 @@
+import { dean, deanTemplateIds } from '../catalog/authorities'
 import { templates } from '../catalog/templates'
 import { companyKeys } from './company-profile'
 import { academicPeriodLabels } from './dates'
@@ -56,7 +57,12 @@ export function createRequestDraft(
     }),
   )
   const cycle: Record<string, string> = declared.has('ciclo') ? { ciclo: academicPeriodLabels[profile.periodo] ?? '' } : {}
-  return { ...draft, fields: { lugar: 'Ambato', fecha: today, ...cycle, ...contact } }
+  return withDeanRecipient({ ...draft, fields: { lugar: 'Ambato', fecha: today, ...cycle, ...contact } })
+}
+export function withDeanRecipient(draft: AnnexDraft): AnnexDraft {
+  return !deanTemplateIds.includes(draft.templateId) || draft.fields.destinatario === dean
+    ? draft
+    : { ...draft, fields: { ...draft.fields, destinatario: dean } }
 }
 export function withCurrentProfile(draft: AnnexDraft, profile: StudentProfile): AnnexDraft {
   const current = { ...draft.profileSnapshot, ...profile }

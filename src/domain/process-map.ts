@@ -3,6 +3,7 @@ import {
   applicableWorkflows,
   evaluateTask,
   requirementGap,
+  signatureRequirements,
   taskInputs,
   taskOutputs,
   workflowCompleted,
@@ -142,7 +143,8 @@ export function processMap(workspace: Workspace, catalog: CatalogVersion, now = 
     const isDone = (requirement: Requirement) =>
       !requirementGap(requirement, task, selectedIds, workspace, catalog, now)
     const documents = requirements.filter((requirement) => requirement.category)
-    const checks = requirements.filter((requirement) => !requirement.category)
+    const signatures = signatureRequirements(definition, workspace)
+    const checks = [...signatures, ...requirements].filter((requirement) => !requirement.category)
     const blocked = (deps.get(definition.id) ?? []).some((id) => !completed.has(id))
     const waiting = ['submitted', 'waiting', 'observed'].includes(task.status)
     const status: NodeStatus = definition.informational
@@ -171,7 +173,11 @@ export function processMap(workspace: Workspace, catalog: CatalogVersion, now = 
       reminder: event ? eventReminder(event, now) : undefined,
       documents: { done: documents.filter(isDone).length, total: documents.length },
       checks: { done: checks.filter(isDone).length, total: checks.length },
-      missing: step === 'result' ? evaluation.missingOutputs : evaluation.missingRequirements,
+      missing: step !== 'result'
+        ? evaluation.missingRequirements
+        : signatures.length
+          ? [...evaluation.missingRequirements, ...evaluation.missingOutputs]
+          : evaluation.missingOutputs,
       stageLabel: status === 'waiting' ? stage?.label : undefined,
     }
   }

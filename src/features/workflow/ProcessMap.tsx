@@ -19,7 +19,7 @@ import { processFolders, processMap, type ProcessNode } from '../../domain/proce
 import { evidenceIdsForTask } from '../../domain/task-evidence'
 import { unavailableAsOutput } from '../../domain/output-chain'
 import type { DocumentVersion, TaskRecord, Workspace } from '../../domain/types'
-import { latestDraft, requirementGap, taskInputs, taskOutputs } from '../../domain/workflow'
+import { evaluateTask, latestDraft, requirementGap, signatureRequirements, taskInputs, taskOutputs } from '../../domain/workflow'
 import { AnnexDocument } from '../annexes/AnnexDocument'
 import { repository } from '../../storage/repository'
 import { RequirementsPanel } from './RequirementsPanel'
@@ -27,7 +27,8 @@ import { addEvidence, reviseEvidence, withEvidence, type EvidenceField } from '.
 import { fileRequirements, type FileHandlers } from './PrepareStep'
 import { MonthlyReportCards } from './MonthlyReportCards'
 import { persistTask } from './task-persistence'
-import { taskFor } from './task-record'
+import { SignatureChecklist } from './SignatureChecklist'
+import { taskFor, withChecks, withStatus } from './task-record'
 import { ReportGuideLinks } from './ReportGuide'
 import { shortDate } from '../calendar/short-date'
 import { processPhases, type PhaseStep, type ProcessPhase } from '../../domain/process-phases'
@@ -167,6 +168,8 @@ function ProcessDialog({
   const requirements = result ? taskOutputs(definition, workspace) : taskInputs(definition, workspace)
   const documents = fileRequirements(requirements)
   const checks = requirements.filter((requirement) => !requirement.category)
+  const signatures = signatureRequirements(definition, workspace)
+  const canComplete = signatures.length > 0 && task.status !== 'completed' && evaluateTask(task, workspace, catalog).canComplete
   const pendingDeps = node.dependsOn
     .map((id) => nodes.find((item) => item.definition.id === id))
     .filter((item): item is ProcessNode => !!item && item.status !== 'done')
@@ -280,6 +283,14 @@ function ProcessDialog({
         </div>
         <div className="process-dialog-docs">
           {annex && <AnnexPreviewSection templateId={annex.annex!} label={annex.label} />}
+          {signatures.length > 0 && (
+            <SignatureChecklist
+              signatures={signatures}
+              task={task}
+              anchorPrefix="map-requirement"
+              onChange={(marks) => void update((current) => withChecks(current, marks))}
+            />
+          )}
           {definition.informational ? (
             <InformationalBoard definition={definition} status={informationalStatus(definition, workspace, catalog)} />
           ) : documents.length > 0 ? (
@@ -308,8 +319,17 @@ function ProcessDialog({
       </div>
       <div className="process-dialog-foot">
         <button type="button" onClick={onClose}>Cerrar</button>
+        {canComplete && (
+          <button
+            type="button"
+            className="primary"
+            onClick={() => void update((current) => withStatus(current, 'completed', current.note))}
+          >
+            Completar trámite
+          </button>
+        )}
         {!definition.informational && (
-          <a className="button primary" href={`#/proceso/${definition.id}`}>
+          <a className={canComplete ? 'button' : 'button primary'} href={`#/proceso/${definition.id}`}>
             Abrir trámite completo <ArrowRight size={16} aria-hidden="true" />
           </a>
         )}

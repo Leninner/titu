@@ -1,4 +1,5 @@
 import type { GuideIcon, Modality, Requirement, WorkflowDefinition } from '../domain/types'
+import { dean, deanEmail } from './authorities'
 
 const all: Modality[] = ['research', 'article', 'complexivo']
 const work: Modality[] = ['research', 'article']
@@ -604,20 +605,24 @@ add({
   dependsOn: ['biblioteca-firma-estudiante'],
   collectsSignatures: true,
   requirements: [
-    check('tutor-firma', ['1. Firma del tutor', 'En la página de aprobación del tutor']),
-    check('calificador-1-firma', ['2. Firma del primer calificador', 'En la página de aprobación del tribunal']),
-    check('calificador-2-firma', ['3. Firma del segundo calificador', 'En la página de aprobación del tribunal']),
+    check('tutor-firma', ['1. Firma del tutor', 'Firma la página de aprobación del tutor']),
+    check('calificador-1-firma', ['2. Firma del primer calificador', 'Firma la página de aprobación del tribunal']),
+    check('calificador-2-firma', ['3. Firma del segundo calificador', 'Firma la página de aprobación del tribunal']),
     {
-      ...check('decanato-firma', ['4. Firma del Decano', 'Firma como presidente del tribunal. Pídela con un oficio y tu cédula, adjuntando el trabajo ya firmado por el tutor y los calificadores']),
+      ...check('decanato-firma', ['4. Firma del Decano', `${dean} firma como Presidente del Tribunal. Pídela con el oficio, tu cédula y el trabajo ya firmado por el tutor y los calificadores`]),
       template: 'oficio-firma-decano',
       requestEmail: {
-        to: 'informacion.fisei@uta.edu.ec',
+        to: deanEmail,
         subject: 'Solicitud de firma del trabajo de titulación – {{nombreCorto}}',
         paragraphs: [
-          'Estimados señores:',
-          'Reciban un cordial saludo.',
-          'Solicito de la manera más comedida la firma del señor Decano, como Presidente del Tribunal, en mi trabajo de titulación, que ya cuenta con las firmas del tutor y de los calificadores.',
-          'Quedo atento a su confirmación.',
+          'Estimado señor Decano:\nReciba un cordial saludo.',
+          [
+            'Por medio del presente, remito para su atención los siguientes documentos:',
+            'Oficio de solicitud: dirigido a su autoridad para el trámite respectivo.',
+            'Trabajo de titulación: documento que ya dispone de las firmas del tutor y de los calificadores asignados.',
+            'En tal virtud, solicito comedidamente su firma electrónica en calidad de Presidente del Tribunal en la sección Aprobación del Tribunal de Grado (página 5) de mi trabajo de titulación, con el propósito de continuar con los trámites administrativos correspondientes.',
+          ].join('\n'),
+          'Agradezco mucho su tiempo y gentileza. Quedo atento a su confirmación.',
         ],
         attach: 'Oficio firmado con la cédula y el trabajo con las firmas del tutor y de los calificadores, en PDF',
       },
@@ -635,8 +640,8 @@ add({
     steps: [
       step('sign', 'Tutor', 'Firma la página de aprobación del tutor, sobre el documento que devolvió Biblioteca.'),
       step('sign', 'Calificadores', 'Los dos firman, uno después del otro, la página de aprobación del tribunal.'),
-      step('send', 'Estudiante', 'Pide la firma del Decano con un oficio, tu cédula y el trabajo ya firmado, a informacion.fisei@uta.edu.ec.'),
-      step('sign', 'Decano', 'Firma como presidente del tribunal.'),
+      step('send', 'Estudiante', `Pide la firma del Decano con un oficio, tu cédula y el trabajo ya firmado, a ${deanEmail}.`),
+      step('sign', 'Decano', `${dean} firma como Presidente del Tribunal.`),
     ],
     notes: [
       'El orden importa: tutor, calificadores y, al final, el Decano.',

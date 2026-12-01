@@ -1,3 +1,4 @@
+import { deanTemplateIds } from '../catalog/authorities'
 import { templates } from '../catalog/templates'
 import content from '../catalog/templates/source-content.json'
 
@@ -77,7 +78,7 @@ const letterStyles: Record<string, Partial<LetterStyle>> = {
 
 function recipientRole(templateId: string) {
   if (/anexo-10|anexo-14|recalificacion-research/.test(templateId)) return 'PRESIDENTE DE CONSEJO DIRECTIVO'
-  if (['anexo-15', 'oficio-firma-decano'].includes(templateId)) return 'DECANO'
+  if (deanTemplateIds.includes(templateId)) return 'DECANO'
   if (templateId === 'solicitud-habilitantes') return 'COORDINADOR DE LA CARRERA DE {{carrera}}'
   return 'PRESIDENTE DE LA UNIDAD DE TITULACIÓN'
 }

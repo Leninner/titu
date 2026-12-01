@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { copyToNextMonth, createRequestDraft, validateAnnex, withCurrentProfile } from '../../src/domain/annex'
+import { copyToNextMonth, createRequestDraft, validateAnnex, withCurrentProfile, withDeanRecipient } from '../../src/domain/annex'
 import { buildFinalReport, compareFinalReport } from '../../src/domain/final-report'
 import { annexFixture } from '../fixtures/annexes'
 
@@ -89,4 +89,18 @@ it('fills the academic cycle of a request from the profile period', () => {
   const profile = annexFixture('anexo-1').profileSnapshot
   expect(createRequestDraft('solicitud-habilitantes', profile, '2026-10-24').fields.ciclo).toBe('julio – diciembre 2026')
   expect(createRequestDraft('anexo-10-research', profile, '2026-10-24').fields.ciclo).toBeUndefined()
+})
+
+it('always addresses the dean by name in the letters meant for the dean', () => {
+  const profile = annexFixture('anexo-1').profileSnapshot
+  const dean = 'Ing. Franklin Oswaldo Mayorga Mayorga, Mg.'
+  for (const templateId of ['anexo-15', 'oficio-firma-decano']) {
+    const draft = createRequestDraft(templateId, profile, '2026-12-01')
+    expect(draft.fields.destinatario).toBe(dean)
+    expect(withDeanRecipient(draft)).toBe(draft)
+    expect(withDeanRecipient({ ...draft, fields: { ...draft.fields, destinatario: 'Otro' } }).fields.destinatario).toBe(dean)
+  }
+  const other = createRequestDraft('anexo-10-research', profile, '2026-12-01')
+  expect(other.fields.destinatario).toBeUndefined()
+  expect(withDeanRecipient(other)).toBe(other)
 })

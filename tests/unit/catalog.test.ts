@@ -211,9 +211,13 @@ describe('library endorsements by email', () => {
     ])
     expect(signatures.requirements[3]).toMatchObject({
       template: 'oficio-firma-decano',
-      requestEmail: { to: 'informacion.fisei@uta.edu.ec' },
+      requestEmail: { to: 'decanato.fisei@uta.edu.ec' },
       letterAppendices: [{ label: 'cédula', category: 'personal' }],
     })
+    expect(signatures.requirements[3].detail).toContain('Ing. Franklin Oswaldo Mayorga Mayorga, Mg.')
+    expect(signatures.requirements[3].requestEmail!.paragraphs.join('\n')).toContain(
+      'Aprobación del Tribunal de Grado (página 5)',
+    )
     expect(signatures.outputs.map((output) => output.category)).toEqual(['tesis-decanato'])
   })
 })

@@ -42,6 +42,11 @@ export const taskInputs = (definition: WorkflowDefinition, workspace: Workspace)
 export const taskOutputs = (definition: WorkflowDefinition, workspace: Workspace) =>
   applicableRequirements(definition.outputs, workspace.profile)
 
+export const signatureRequirements = (definition: WorkflowDefinition, workspace: Workspace) =>
+  definition.collectsSignatures
+    ? taskInputs(definition, workspace).filter((requirement) => !requirement.category)
+    : []
+
 export function progress(workspace: Workspace, catalog: CatalogVersion) {
   const definitions = applicableWorkflows(workspace, catalog).filter(
     (definition) => !definition.optional,

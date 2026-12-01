@@ -7,7 +7,7 @@ import { withAutomaticCompletion } from '../../domain/auto-completion'
 import { evidenceIdsForTask } from '../../domain/task-evidence'
 import { taskSteps, type StepId } from '../../domain/task-steps'
 import type { TaskRecord, TaskStatus, WorkflowDefinition } from '../../domain/types'
-import { evaluateTask, taskInputs, taskOutputs } from '../../domain/workflow'
+import { evaluateTask, signatureRequirements, taskInputs, taskOutputs } from '../../domain/workflow'
 import { repository } from '../../storage/repository'
 import { addEvidence, reviseEvidence, withEvidence, type EvidenceField } from './evidence-actions'
 import { PendingDependencies } from './PendingDependencies'
@@ -17,15 +17,9 @@ import { SendStep } from './SendStep'
 import { StepTabs, stepPanelId, stepTabId } from './StepTabs'
 import { persistTask } from './task-persistence'
 import { TaskMoreMenu, TaskSectionDialog, type TaskSection } from './TaskMoreMenu'
-import { taskFor } from './task-record'
+import { SignatureChecklist } from './SignatureChecklist'
+import { taskFor, withChecks, withStatus } from './task-record'
 import { useCurrentTime } from './use-current-time'
-
-const withStatus = (task: TaskRecord, status: TaskStatus, note: string): TaskRecord => ({
-  ...task,
-  status,
-  note,
-  history: [...task.history, { at: new Date().toISOString(), status, note }],
-})
 
 export function TaskDetail({
   definition,
@@ -45,6 +39,7 @@ export function TaskDetail({
   const evaluation = evaluateTask(task, workspace, catalog, now)
   const inputs = taskInputs(definition, workspace)
   const outputs = taskOutputs(definition, workspace)
+  const signatures = signatureRequirements(definition, workspace)
   const selectedEvidenceIds = evidenceIdsForTask(task, definition, workspace)
   const step = steps.some((item) => item.id === activeStep) ? activeStep : initial
 
@@ -91,6 +86,12 @@ export function TaskDetail({
     onRevise: async (version, revision) =>
       persistFiles(await reviseEvidence(latest.current.task, workspace, version, revision, field)),
   })
+
+  function markSignatures(checks: Record<string, boolean>) {
+    const next = withChecks(latest.current.task, checks)
+    change(next)
+    void run(() => persistFiles(next))
+  }
 
   async function save(status: TaskStatus = task.status, note = task.note) {
     await run(async () => remember(await persistTask(withStatus(task, status, note), savedTask)))
@@ -165,6 +166,9 @@ export function TaskDetail({
             missingInputs={evaluation.missingRequirements}
             missingOutputs={evaluation.missingOutputs}
             canComplete={evaluation.canComplete}
+            lead={signatures.length > 0 && (
+              <SignatureChecklist signatures={signatures} task={task} anchorPrefix="task-requirement" onChange={markSignatures} />
+            )}
             files={fileHandlers('outputVersionIds')}
             onTaskChange={change}
             onComplete={() => void save('completed')}

@@ -107,14 +107,14 @@ it('skips Enviar for in-person workflows and points to the visit', () => {
   expect(evaluateTask(task, workspace, catalog).nextActions).toEqual(['Acudir en persona y registrar el resultado'])
 })
 
-it('skips Enviar while collecting signatures and points to gathering them in order', () => {
+it('gathers the signatures and the signed work in a single step', () => {
   const workspace = proposalWorkspace()
   const task = {
     ...emptyTask('biblioteca-firmas-docentes'),
     requirementChecks: { 'tutor-firma': true, 'calificador-1-firma': true, 'calificador-2-firma': true },
   }
   const { steps } = taskSteps(task, definition('biblioteca-firmas-docentes'), workspace, catalog)
-  expect(steps.map((step) => step.id)).toEqual(['prepare', 'result'])
+  expect(steps.map((step) => step.id)).toEqual(['result'])
   expect(evaluateTask(task, workspace, catalog).missingRequirements.join(' ')).toContain('4. Firma del Decano')
 })
 

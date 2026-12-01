@@ -74,6 +74,7 @@ export function taskSteps(
   now: Date = new Date(),
 ) {
   const result = resultStep(task)
+  if (definition.collectsSignatures) return { steps: [result], initial: result.id }
   const ready = () => evaluateTask(task, workspace, catalog, now).ready
   if (definition.autoComplete) {
     const prepare = prepareStep(task, definition, workspace, catalog, ready(), now)
