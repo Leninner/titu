@@ -185,6 +185,7 @@ export interface SubmissionEmail {
   to: string
   subject: string
   purpose: string
+  fileName?: string
 }
 export interface Checklist {
   title: string

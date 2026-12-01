@@ -475,13 +475,15 @@ it('records the library review as text instead of a file', async () => {
 })
 
 it('prepares the final endorsement email for the librarian with a PDF attachment', async () => {
-  await repository.saveProfile({ ...newProfile(), modalidad: 'research', nombres: 'Ana Pérez' })
+  await repository.saveProfile({ ...newProfile(), modalidad: 'research', nombres: 'Ana Pérez', cedula: '1800000001' })
   await openTask('biblioteca-decanato', 'Biblioteca: aval final')
 
   fireEvent.click(screen.getByRole('tab', { name: /Enviar/ }))
   expect(screen.getByText('md.paredes@uta.edu.ec')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Copiar destinatario' })).toBeTruthy()
-  expect(screen.getByText('Aval Final - Trabajo de Titulación Ana Pérez')).toBeTruthy()
+  expect(screen.getByText('AVAL FINAL')).toBeTruthy()
+  expect(screen.getByText('Pérez Ana 1800000001')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Copiar nombre del archivo' })).toBeTruthy()
   expect(screen.getByText('Adjunta el PDF, sin comprimir')).toBeTruthy()
   expect(screen.queryByRole('button', { name: /Descargar ZIP/ })).toBeNull()
 })

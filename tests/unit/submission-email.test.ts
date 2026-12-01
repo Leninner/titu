@@ -65,6 +65,43 @@ describe('correo preparado', () => {
     expect(email.subject).toBe('Aval Final - Trabajo de Titulación María Muñoz')
     expect(email.body).toContain('Remito mi trabajo para el aval final.')
   })
+  it('nombra el archivo con apellidos, nombres y cédula', () => {
+    const workspace = {
+      ...emptyWorkspace(),
+      profile: { ...newProfile(), nombres: 'Lenin Giovanni Mazabanda Pullutaxi', cedula: '1800000001' },
+      documents: [{ id: 'thesis', name: 'Trabajo', category: 'tesis', createdAt: '' }],
+      versions: [{
+        id: 'v1', documentId: 'thesis', blobId: 'b1', originalName: 'tesis.pdf',
+        mime: 'application/pdf', size: 10, sha256: '', createdAt: '2026-10-23T10:00:00Z',
+        signatureStatus: 'unsigned' as const, textualPdfStatus: 'unknown' as const,
+      }],
+    }
+    const email = buildSubmissionEmail(
+      {
+        ...definition,
+        requirements: [{ id: 'thesis', label: 'Trabajo', category: 'tesis', signed: false }],
+        submissionEmail: {
+          to: 'md.paredes@uta.edu.ec',
+          subject: 'AVAL FINAL',
+          purpose: 'Remito mi trabajo.',
+          fileName: '{{apellidosNombres}} {{cedula}}',
+        },
+      },
+      { ...task, evidenceVersionIds: ['v1'] },
+      workspace,
+    )
+    expect(email.subject).toBe('AVAL FINAL')
+    expect(email.fileName).toBe('Mazabanda Pullutaxi Lenin Giovanni 1800000001')
+    expect(email.body).toContain('Documentos adjuntos:\nMazabanda Pullutaxi Lenin Giovanni 1800000001.pdf')
+  })
+  it('pide los datos que faltan para nombrar el archivo', () => {
+    const email = buildSubmissionEmail(
+      { ...definition, submissionEmail: { to: 'x@uta.edu.ec', subject: 'AVAL INICIAL', purpose: '', fileName: '{{apellidosNombres}} {{cedula}}' } },
+      task,
+      { ...emptyWorkspace(), profile: newProfile() },
+    )
+    expect(email.fileName).toBe('[Tus apellidos y nombres] [Tu número de cédula]')
+  })
   it('los informes solicitan revisión al tutor', () => {
     const workspace = { ...emptyWorkspace(), profile: { ...newProfile(), tutor: 'José Núñez' } }
     const email = buildSubmissionEmail(

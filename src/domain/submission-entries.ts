@@ -14,7 +14,7 @@ export function safeFilename(name: string): string {
   return last.replace(unsafeCharacters, '_').replace(/^\.+/, '_') || 'documento'
 }
 
-function extensionOf(name: string) {
+export function extensionOf(name: string) {
   const match = /\.[^.\\/]+$/.exec(name)
   return match ? match[0] : ''
 }

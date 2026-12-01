@@ -195,12 +195,12 @@ describe('library endorsements by email', () => {
     expect(byId('biblioteca-firma-estudiante')).toMatchObject({
       title: 'Biblioteca: aval inicial',
       dependsOn: ['biblioteca-revision', 'calificacion'],
-      submissionEmail: { to: 'md.paredes@uta.edu.ec', subject: 'Aval Inicial - Trabajo de Titulación {{nombres}}' },
+      submissionEmail: { to: 'md.paredes@uta.edu.ec', subject: 'AVAL INICIAL', fileName: '{{apellidosNombres}} {{cedula}}' },
     })
     expect(byId('biblioteca-firma-estudiante').outputs.map((output) => output.category)).toEqual(['tesis-aval-inicial', 'respuesta'])
     expect(byId('biblioteca-decanato')).toMatchObject({
       title: 'Biblioteca: aval final',
-      submissionEmail: { to: 'md.paredes@uta.edu.ec', subject: 'Aval Final - Trabajo de Titulación {{nombres}}' },
+      submissionEmail: { to: 'md.paredes@uta.edu.ec', subject: 'AVAL FINAL', fileName: '{{apellidosNombres}} {{cedula}}' },
     })
   })
   it('collects the four signatures in order and asks the dean with a letter and the id card', () => {

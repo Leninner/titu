@@ -109,6 +109,7 @@ const responseCaptures: Requirement = {
 }
 const step = (icon: GuideIcon, actor: string, text: string) => ({ icon, actor, text })
 const libraryEmail = 'md.paredes@uta.edu.ec'
+const libraryFileName = '{{apellidosNombres}} {{cedula}}'
 const sendRules = [
   'Solo desde el correo institucional, con los documentos en PDF con OCR, sin unificar, numerados en el orden establecido y en una carpeta comprimida.',
   'Firmas electrónicas o autógrafas, nunca mixtas ni una imagen pegada.',
@@ -564,7 +565,8 @@ add({
   dependsOn: ['biblioteca-revision', 'calificacion'],
   submissionEmail: {
     to: libraryEmail,
-    subject: 'Aval Inicial - Trabajo de Titulación {{nombres}}',
+    subject: 'AVAL INICIAL',
+    fileName: libraryFileName,
     purpose: 'Remito mi trabajo de titulación con las páginas de derechos de autor y de autoría firmadas, para la emisión del aval inicial de Biblioteca.',
   },
   requirements: [
@@ -585,7 +587,7 @@ add({
   guide: {
     steps: [
       step('sign', 'Estudiante', 'Con las notas de los calificadores y el trabajo corregido, firma la página 3 (derechos de autor) y la página 4 (autoría).'),
-      step('send', 'Estudiante', `Envía el PDF firmado a ${libraryEmail}.`),
+      step('send', 'Estudiante', `Envía el PDF firmado a ${libraryEmail}, con el asunto «AVAL INICIAL» y el archivo nombrado con tus apellidos, nombres y número de cédula.`),
       step('library', 'Biblioteca (Monica Paredes)', 'Devuelve el trabajo con el aval inicial.'),
     ],
     notes: [
@@ -661,7 +663,8 @@ add({
   dependsOn: ['biblioteca-firmas-docentes'],
   submissionEmail: {
     to: libraryEmail,
-    subject: 'Aval Final - Trabajo de Titulación {{nombres}}',
+    subject: 'AVAL FINAL',
+    fileName: libraryFileName,
     purpose: 'Remito mi trabajo de titulación con las firmas del tutor, de los calificadores y del señor Decano, para la emisión del aval final de Biblioteca.',
   },
   requirements: [
@@ -674,7 +677,7 @@ add({
   outputs: [doc('biblioteca', ['Aval final de Biblioteca', 'La aprobación de Biblioteca: tu trabajo queda listo para subir al repositorio de la UTA'], 'biblioteca')],
   guide: {
     steps: [
-      step('send', 'Estudiante', `Envía el trabajo con todas las firmas a ${libraryEmail}, con el asunto «Aval Final - Trabajo de Titulación» y tu nombre.`),
+      step('send', 'Estudiante', `Envía el trabajo con todas las firmas a ${libraryEmail}, con el asunto «AVAL FINAL» y el archivo nombrado con tus apellidos, nombres y número de cédula.`),
       step('library', 'Biblioteca (Monica Paredes)', 'Valida las firmas y emite el aval final.'),
     ],
     notes: [

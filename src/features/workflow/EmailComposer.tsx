@@ -23,6 +23,7 @@ export function EmailComposer({
   const email = buildSubmissionEmail(definition, task, workspace)
   const body = customBody?.body ?? email.body
   const recipient = email.to
+  const fileName = email.fileName
   const content = `${email.subject}\n${body}`
   const copied = copyReceipt.content === content ? copyReceipt.part : ''
   const copy = (part: string, text: string) =>
@@ -66,6 +67,20 @@ export function EmailComposer({
             {copied === 'subject' ? <Check size={15} /> : <Copy size={15} />}
           </button>
         </div>
+        {fileName && (
+          <div>
+            <span>Archivo</span>
+            <strong>{fileName}</strong>
+            <button
+              className="icon-button"
+              title="Copiar nombre del archivo"
+              aria-label="Copiar nombre del archivo"
+              onClick={() => copy('fileName', fileName)}
+            >
+              {copied === 'fileName' ? <Check size={15} /> : <Copy size={15} />}
+            </button>
+          </div>
+        )}
       </div>
       <label className="email-body">
         <span className="visually-hidden">Mensaje de correo</span>

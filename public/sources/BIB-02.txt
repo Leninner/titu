@@ -3,6 +3,8 @@ Proceso de Biblioteca FISEI descrito por el estudiante el 30 de noviembre de 202
 1. Revisión inicial del trabajo sin firmas.
 2. Aval inicial: se debe contar con el trabajo con la página 3 y la página 4, de derechos de autor y autoría, firmadas por el estudiante. El documento firmado se envía a la bibliotecaria, md.paredes@uta.edu.ec, que emite un documento firmado por Biblioteca, aunque la firma no se ve. Ese documento queda listo para el siguiente punto.
 3. Firmas del tutor, de los calificadores y del señor Decano, en orden. Como sugerencia, al señor Decano se le pide mediante oficio adjuntando la cédula.
-4. Con todas las firmas, se envía al mismo correo de la bibliotecaria con el asunto "Aval Final - Trabajo de Titulación Nombre..." para que emita el aval final de Biblioteca, es decir, la aprobación de listo para subir al repositorio de la UTA.
+4. Con todas las firmas, se envía al mismo correo de la bibliotecaria con el asunto "AVAL FINAL" para que emita el aval final de Biblioteca, es decir, la aprobación de listo para subir al repositorio de la UTA.
+
+Formato de los correos de aval inicial y aval final, indicado por el estudiante el 30 de noviembre de 2026: el asunto es "AVAL INICIAL" o "AVAL FINAL" y el archivo se nombra con apellidos, nombres y número de cédula.
 
 Las notas de los calificadores van antes del aval inicial.
