@@ -38,8 +38,7 @@ it('shows what is missing, the workflows in progress and dates linked to their w
   )
 
   const focus = within(await screen.findByRole('region', { name: 'Tu próximo trámite' }))
-  expect(focus.getByText(/^Faltan? \d+ requisitos?$/)).toBeTruthy()
-  const missing = focus.getAllByRole('link').filter((link) => link.closest('[aria-label="Lo que falta"]'))
+  const missing = within(focus.getByRole('list', { name: /^Faltan? \d+ requisitos?$/ })).getAllByRole('link')
   expect(missing.length).toBeGreaterThan(0)
   expect(missing.length).toBeLessThanOrEqual(3)
 

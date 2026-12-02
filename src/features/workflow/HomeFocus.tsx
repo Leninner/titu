@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, CircleCheckBig, FileUp, Hourglass, ListChecks, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarDays, CircleCheckBig, FileText, Flag, FileUp, Hourglass, ListChecks, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { pendingLabel } from '../../domain/home-overview'
 import type { ProcessNode } from '../../domain/process-map'
 import { shortDate } from '../calendar/short-date'
@@ -16,20 +16,24 @@ function urgencyOf(node?: ProcessNode) {
 }
 
 function Countdown({ node }: { node: ProcessNode }) {
-  const event = node.event
-  const reminder = node.reminder
+  const { event, reminder } = node
   if (!event || !reminder) return null
+  const date = shortDate(event.endDate ?? event.startDate)
   const days = reminder.daysRemaining
-  const [value, unit] = reminder.expired
-    ? ['!', 'Venció']
-    : days === 0 ? ['Hoy', ''] : days === 1 ? ['1', 'día'] : [String(days), 'días']
   return (
-    <div className="focus-countdown">
-      <span className="focus-countdown-label"><CalendarClock size={15} aria-hidden="true" /> {reminder.expired ? 'Fecha vencida' : 'Quedan'}</span>
-      <strong className="focus-countdown-value">{value}<small>{unit}</small></strong>
-      <span className="focus-countdown-event">
-        {shortDate(event.endDate ?? event.startDate)} · {event.title}
-      </span>
+    <div className="focus-countdown" title={event.title}>
+      {reminder.expired ? (
+        <>
+          <TriangleAlert size={30} aria-hidden="true" />
+          <strong className="focus-countdown-value is-word">Vencida</strong>
+        </>
+      ) : (
+        <strong className="focus-countdown-value">
+          {days === 0 ? 'Hoy' : days}
+          {days > 0 && <small>{days === 1 ? 'día' : 'días'}</small>}
+        </strong>
+      )}
+      <span className="focus-countdown-date"><CalendarDays size={14} aria-hidden="true" /> {date}</span>
     </div>
   )
 }
@@ -47,7 +51,7 @@ function Missing({ node }: { node: ProcessNode }) {
   if (!node.missing.length) return null
   const hidden = node.missing.length - visibleMissing
   return (
-    <ul className="focus-missing" aria-label="Lo que falta">
+    <ul className="focus-missing" aria-label={pendingLabel(node.missing.length)}>
       {node.missing.slice(0, visibleMissing).map((item) => {
         const { Icon, label } = missingItem(item)
         return (
@@ -59,7 +63,7 @@ function Missing({ node }: { node: ProcessNode }) {
           </li>
         )
       })}
-      {hidden > 0 && <li className="focus-missing-more">+{hidden} más</li>}
+      {hidden > 0 && <li className="focus-missing-more" title={node.missing.slice(visibleMissing).join('\n')}>+{hidden}</li>}
     </ul>
   )
 }
@@ -71,36 +75,26 @@ export function FocusCard({ node, completed, total, ticks }: {
   ticks: boolean[]
 }) {
   const waiting = node?.status === 'waiting'
-  const percent = total ? Math.round((completed / total) * 100) : 0
   return (
     <section className={`focus-hero ${urgencyOf(node)}`} aria-label="Tu próximo trámite">
       <div className="focus-main">
         <span className="focus-icon" aria-hidden="true">
           {node ? <StageIcon stage={node.definition.stage} size={26} /> : <CircleCheckBig size={26} />}
         </span>
-        <div className="focus-heading">
-          <h2>{node?.definition.title ?? 'Todo al día'}</h2>
-          <p className="focus-state">
-            {waiting ? <Hourglass size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
-            <span>{node ? (waiting ? 'Esperando respuesta' : 'Tu siguiente paso') : 'No tienes trámites pendientes'}</span>
-          </p>
-        </div>
+        <h2>{node?.definition.title ?? 'Todo al día'}</h2>
+        {waiting && <span className="focus-waiting"><Hourglass size={14} aria-hidden="true" /> En espera</span>}
       </div>
       {node && <Countdown node={node} />}
-      {node && !waiting && (
-        <div className="focus-todo">
-          <p className="focus-todo-count">{node.missing.length ? pendingLabel(node.missing.length) : 'Los requisitos están registrados'}</p>
-          <Missing node={node} />
-        </div>
-      )}
+      {node && !waiting && (node.missing.length
+        ? <Missing node={node} />
+        : <p className="focus-ready"><CircleCheckBig size={16} aria-hidden="true" /> Requisitos listos</p>)}
       <a className="focus-cta" href={node ? taskHref(node) : '#/documentos'}>
-        {node ? (waiting ? 'Ver seguimiento' : 'Continuar trámite') : 'Ver documentos'}
+        {node ? (waiting ? 'Ver seguimiento' : 'Continuar') : 'Ver documentos'}
         <ArrowRight size={18} aria-hidden="true" />
       </a>
-      <div className="focus-progress">
-        <span className="focus-progress-text">
-          <strong>{completed}</strong> de {total} etapas · {percent} %
-        </span>
+      <div className="focus-progress" title={`${completed} de ${total} etapas`}>
+        <Flag size={15} aria-hidden="true" />
+        <span className="focus-progress-text"><strong>{completed}</strong>/{total}</span>
         <div className="focus-progress-track" aria-hidden="true">
           {ticks.map((done, index) => <i key={index} className={done ? 'is-done' : ''} />)}
         </div>
@@ -112,7 +106,7 @@ export function FocusCard({ node, completed, total, ticks }: {
 function progressText(node: ProcessNode) {
   if (node.status === 'waiting') return undefined
   if (!node.documents.total) return pendingLabel(node.missing.length)
-  return `${node.documents.done}/${node.documents.total} docs`
+  return `${node.documents.done}/${node.documents.total}`
 }
 
 export function CurrentTasks({ nodes }: { nodes: ProcessNode[] }) {
@@ -130,8 +124,11 @@ export function CurrentTasks({ nodes }: { nodes: ProcessNode[] }) {
               </span>
               <strong>{node.definition.title}</strong>
               <span className="current-card-status">
-                <Status size={13} aria-hidden="true" /> {statusText[node.status]}
-                {progressText(node) && <small>{progressText(node)}</small>}
+                <span className="current-card-state" title={statusText[node.status]}>
+                  <Status size={15} aria-hidden="true" />
+                  <span className="visually-hidden">{statusText[node.status]}</span>
+                </span>
+                {progressText(node) && <small><FileText size={13} aria-hidden="true" /> {progressText(node)}</small>}
               </span>
             </a>
           )

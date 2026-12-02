@@ -84,17 +84,11 @@ export function Timeline({ workspace, now }: { workspace: Workspace; now: Date }
                 </span>
               </div>
               <a href={hrefFor(event)}>{event.title}</a>
-              <small>
-                {event.localTime ? (
-                  <>
-                    <Clock3 size={12} /> {event.kind === 'window' ? 'Cierre ' : ''}
-                    {event.localTime} · Ecuador
-                  </>
-                ) : (
-                  'Hora no indicada'
-                )}
-                {event.kind === 'administrative' ? ' · Institución' : ''}
-              </small>
+              {event.localTime && (
+                <small>
+                  <Clock3 size={12} aria-hidden="true" /> {event.localTime}
+                </small>
+              )}
             </li>
           )
         })}

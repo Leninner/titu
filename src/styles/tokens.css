@@ -2049,7 +2049,7 @@ summary {
 .current-card strong { font-size: 0.88rem; font-weight: 600; line-height: 1.35; }
 .current-card-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--accent); font-size: 0.74rem; font-weight: 600; }
 .current-card-status small { color: var(--muted); font-weight: 450; }
-.current-card-status small::before { content: '·'; margin-right: 6px; }
+
 .current-card.is-waiting { border-color: #efd3b5; }
 .current-card.is-waiting .current-card-icon { background: #fdf0e1; color: #9a5310; }
 .current-card.is-waiting .current-card-status { color: #9a5310; }

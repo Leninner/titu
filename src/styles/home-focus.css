@@ -4,15 +4,15 @@
   --focus-tone-soft: rgb(143 180 227 / 18%);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'main countdown'
-    'todo countdown'
-    'cta countdown'
-    'progress progress';
-  gap: 22px 40px;
+    'todo todo'
+    'cta progress';
+  align-items: center;
+  gap: 24px 40px;
   margin: 28px 0 32px;
-  padding: 34px 36px 26px;
+  padding: 30px 32px;
   overflow: hidden;
   border-radius: 20px;
   background:
@@ -36,64 +36,57 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
   color: #fff;
 }
-.focus-heading { min-width: 0; }
-.focus-heading h2 {
+.focus-main h2 {
   margin: 0;
   color: #fff;
-  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
   font-weight: 750;
   line-height: 1.1;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.focus-state {
-  display: flex;
+.focus-waiting {
+  display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
-  margin: 8px 0 0;
-  color: #c9daf1;
-  font-size: 0.95rem;
-  font-weight: 550;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #dbe6f5;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .focus-countdown {
   grid-area: countdown;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 22px 24px;
+  justify-self: end;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 128px;
+  padding: 14px 20px;
   border-radius: 16px;
   background: linear-gradient(160deg, var(--focus-tone-soft), rgb(255 255 255 / 4%));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus-tone) 45%, transparent);
-}
-.focus-countdown-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   color: var(--focus-tone);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .focus-countdown-value {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   color: #fff;
-  font-size: 4.2rem;
+  font-size: 3.2rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
-.focus-countdown-value small { color: var(--focus-tone); font-size: 1.15rem; font-weight: 700; letter-spacing: 0; }
-.focus-countdown-event { color: #dbe6f5; font-size: 0.9rem; line-height: 1.35; }
+.focus-countdown-value.is-word { color: var(--focus-tone); font-size: 1.35rem; letter-spacing: 0; }
+.focus-countdown-value small { color: var(--focus-tone); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.focus-countdown-date { display: inline-flex; align-items: center; gap: 5px; color: #dbe6f5; font-size: 0.88rem; font-weight: 600; }
 
-.focus-todo { grid-area: todo; display: grid; gap: 10px; }
-.focus-todo-count { margin: 0; color: #c9daf1; font-size: 0.9rem; font-weight: 600; }
-.focus-missing { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.focus-missing { grid-area: todo; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .focus-missing a {
   display: inline-flex;
   align-items: center;
@@ -111,13 +104,18 @@
 .focus-missing a:hover { background: rgb(255 255 255 / 18%); }
 .focus-missing a svg { color: #9cc0ee; }
 .focus-missing-more {
-  display: inline-flex;
-  align-items: center;
-  padding: 9px 12px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 6%);
   color: #c9daf1;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: default;
 }
+.focus-ready { grid-area: todo; display: flex; align-items: center; gap: 8px; margin: 0; color: #7fd1a3; font-weight: 650; }
 
 .focus-cta {
   grid-area: cta;
@@ -125,7 +123,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 13px 24px;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 6px 16px rgb(5 20 40 / 25%);
@@ -142,33 +140,57 @@
   grid-area: progress;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding-top: 20px;
-  border-top: 1px solid rgb(255 255 255 / 14%);
+  gap: 10px;
+  width: min(420px, 40vw);
+  justify-self: end;
+  color: #9cc0ee;
 }
-.focus-progress-text { flex: none; color: #c9daf1; font-size: 0.9rem; }
-.focus-progress-text strong { color: #fff; font-size: 1.05rem; }
-.focus-progress-track { display: flex; flex: 1; gap: 5px; }
+.focus-progress-text { flex: none; color: #c9daf1; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.focus-progress-text strong { color: #fff; font-size: 1.1rem; }
+.focus-progress-track { display: flex; flex: 1; gap: 4px; }
 .focus-progress-track i { flex: 1; height: 8px; border-radius: 4px; background: rgb(255 255 255 / 16%); }
 .focus-progress-track i.is-done { background: #7fd1a3; }
 
+/* En curso and A mano: icons carry the meaning */
+.current-card-state { display: inline-flex; }
+.current-card-status small { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; }
+.current-card-status { gap: 10px; }
+.quick-action > span.quick-count {
+  display: inline-grid;
+  place-items: center;
+  width: auto;
+  min-width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.backup-reminder { justify-content: flex-end; }
+
 @media (max-width: 860px) {
   .focus-hero {
-    grid-template-columns: 1fr;
-    grid-template-areas: 'main' 'countdown' 'todo' 'cta' 'progress';
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'main countdown' 'todo todo' 'cta cta' 'progress progress';
     gap: 18px;
-    padding: 24px 20px 20px;
+    padding: 22px 18px;
   }
-  .focus-countdown { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 16px; }
-  .focus-countdown-label { flex-basis: 100%; }
-  .focus-countdown-value { font-size: 2.6rem; }
+  .focus-main { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .focus-icon { width: 48px; height: 48px; }
+  .focus-countdown { min-width: 0; padding: 10px 14px; }
+  .focus-countdown-value { font-size: 2.2rem; }
   .focus-cta { justify-self: stretch; justify-content: center; }
-  .focus-progress { flex-direction: column; align-items: stretch; gap: 10px; }
+  .focus-progress { width: auto; justify-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) {
   .focus-cta, .focus-missing a { transition: none; }
 }
 .focus-hero:not(:has(.focus-countdown)) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'main' 'todo' 'cta' 'progress';
+  grid-template-areas: 'main main' 'todo todo' 'cta progress';
+}
+@media (max-width: 860px) {
+  .focus-hero:not(:has(.focus-countdown)) { grid-template-areas: 'main main' 'todo todo' 'cta cta' 'progress progress'; }
 }

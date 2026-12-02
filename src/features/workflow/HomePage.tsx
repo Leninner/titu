@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, CalendarDays, FilePlus2, FolderPlus } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, FilePlus2, FolderPlus, HardDriveDownload } from 'lucide-react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import { catalog } from '../../catalog'
 import { homeOverview } from '../../domain/home-overview'
@@ -37,7 +37,6 @@ export function HomePage() {
           </h1>
           <p>{today}</p>
         </div>
-        <span className="quiet-label">Tu espacio de titulación</span>
       </header>
       <FocusCard
         node={overview.focus}
@@ -54,23 +53,17 @@ export function HomePage() {
             <span>
               <FolderPlus size={19} />
             </span>
-            <div>
-              Agregar documentos<small>Arrástralos a su categoría</small>
-            </div>
+            <div>Agregar documentos</div>
             <ArrowUpRight size={16} />
           </a>
           <a href="#/anexos" className="quick-action">
             <span>
               <FilePlus2 size={19} />
             </span>
-            <div>
-              Preparar un anexo
-              <small>
-                {workspace.drafts.length
-                  ? `${workspace.drafts.length} borradores guardados`
-                  : 'Word y PDF desde tus datos'}
-              </small>
-            </div>
+            <div>Preparar un anexo</div>
+            {workspace.drafts.length > 0 && (
+              <span className="quick-count" title={`${workspace.drafts.length} borradores guardados`}>{workspace.drafts.length}</span>
+            )}
             <ArrowUpRight size={16} />
           </a>
           <button
@@ -81,9 +74,7 @@ export function HomePage() {
             <span>
               <CalendarDays size={19} />
             </span>
-            <div>
-              Agregar una fecha<small>Escribe como lo dirías</small>
-            </div>
+            <div>Agregar una fecha</div>
             <ArrowUpRight size={16} />
           </button>
           {addingDate && (
@@ -133,9 +124,8 @@ export function HomePage() {
         </section>
       </div>
       <aside className="backup-reminder">
-        <span>Solo en este navegador.</span>
-        <a href="#/ajustes">
-          Guardar un respaldo <ArrowUpRight size={13} />
+        <a href="#/ajustes" title="Tus datos viven solo en este navegador">
+          <HardDriveDownload size={14} aria-hidden="true" /> Guardar un respaldo
         </a>
       </aside>
     </div>
