@@ -133,4 +133,43 @@ describe('correo preparado', () => {
     expect(email.attachmentCount).toBe(1)
     expect(email.body).toContain('cedula.pdf')
   })
+  it('redacta la solicitud de aptitud legal como el Anexo 15 con la lista fija de adjuntos', async () => {
+    const { catalog } = await import('../../src/catalog')
+    const aptitude = catalog.workflowDefinitions.find((item) => item.id === 'aptitud-legal-research')!
+    const workspace = {
+      ...emptyWorkspace(),
+      profile: {
+        ...newProfile(),
+        nombres: 'Lenin Giovanni Mazabanda Pullutaxi',
+        cedula: '1850994623',
+        email: 'lmazabanda4623@uta.edu.ec',
+        carrera: 'Software',
+        modalidad: 'research' as const,
+      },
+      documents: [{ id: 'record', name: 'Récord', category: 'record', createdAt: '' }],
+      versions: [{
+        id: 'v1', documentId: 'record', blobId: 'b1', originalName: 'Récord académico.pdf',
+        mime: 'application/pdf', size: 10, sha256: '', createdAt: '2026-10-23T10:00:00Z',
+        signatureStatus: 'unsigned' as const, textualPdfStatus: 'unknown' as const,
+      }],
+    }
+    const email = buildSubmissionEmail(aptitude, { ...task, definitionId: aptitude.id, id: aptitude.id, evidenceVersionIds: ['v1'] }, workspace)
+    expect(email.to).toBe('informacion.fisei@uta.edu.ec')
+    expect(email.body).toMatch(/^De mi consideración:\n\nYo, Lenin Giovanni Mazabanda Pullutaxi, con cédula de ciudadanía 1850994623, estudiante de la carrera de Software/)
+    expect(email.body).toContain('bajo la modalidad Proyecto de Investigación.')
+    expect(email.body).not.toContain('Carrera: Software')
+    expect(email.body).toContain([
+      'en una carpeta comprimida:',
+      '1. Solicitud del certificado de aptitud legal',
+      '2. Copia de cédula y papeleta de votación',
+      '3. Certificado de récord académico',
+      '4. Certificación de requisitos habilitantes',
+      '5. Formulario único de no adeudar',
+      '6. Informe final del tutor del trabajo de titulación',
+      '7. Nota del primer calificador',
+      '8. Nota del segundo calificador',
+    ].join('\n'))
+    expect(email.body).not.toContain('Falta')
+    expect(email.body).toContain('agradezco y suscribo.\n\nAtentamente,\nLenin Giovanni Mazabanda Pullutaxi\nC.I. 1850994623')
+  })
 })

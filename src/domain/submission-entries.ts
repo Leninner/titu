@@ -31,7 +31,8 @@ function chronological(workspace: Workspace) {
 
 function standardNames(requirement: Requirement | undefined, versions: DocumentVersion[]) {
   const base = requirement?.submissionName
-  if (!base) return versions.map((version) => safeFilename(version.originalName))
+  // The package numbers every file itself, so a name that arrives already numbered loses its own number.
+  if (!base) return versions.map((version) => safeFilename(version.originalName.replace(/^\d+\.\s+/, '')))
   return versions.map((version, index) => {
     const suffix = versions.length > 1 ? ` ${index + 1}` : ''
     return safeFilename(`${base}${suffix}${extensionOf(version.originalName)}`)

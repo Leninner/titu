@@ -291,8 +291,9 @@ function dayHourGaps(definition: WorkflowDefinition, selectedIds: string[], work
 export const sendsByEmail = (definition: WorkflowDefinition) =>
   !definition.inPerson && !definition.collectsSignatures
 
+// A custom email with a file name sends one renamed PDF (Biblioteca); every other package goes zipped.
 export const sendsZip = (definition: WorkflowDefinition) =>
-  !definition.collectsSignatures && !definition.submissionEmail
+  !definition.collectsSignatures && !definition.submissionEmail?.fileName
 
 function nextActionsFor(
   task: TaskRecord,

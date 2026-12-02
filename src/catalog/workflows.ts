@@ -490,12 +490,28 @@ add({
 for (const modality of all) {
   const modalityRequirements =
     modality === 'complexivo'
-      ? [attendance, attendanceReport, { ...examResolutions, label: 'Resoluciones del examen' }]
-      : [final, ...gradeReports('. Entre los dos, promedio de 7 o más; se piden en la Unidad de Titulación (titulacion_fisei@uta.edu.ec)')]
+      ? [
+          attendance,
+          { ...attendanceReport, submissionName: 'Informe del docente tutor de asistencia a las tutorías' },
+          { ...examResolutions, label: 'Resoluciones del examen', submissionName: 'Resolución de aprobación del examen complexivo' },
+        ]
+      : [
+          { ...final, submissionName: 'Informe final del tutor del trabajo de titulación' },
+          ...gradeReports('. Entre los dos, promedio de 7 o más; se piden en la Unidad de Titulación (titulacion_fisei@uta.edu.ec)')
+            .map((report, index) => ({ ...report, submissionName: `Nota del ${index ? 'segundo' : 'primer'} calificador` })),
+        ]
   add({
     id: `aptitud-legal-${modality}`,
   summary: 'Envía el Anexo 15 con tus documentos y espera el certificado de aptitud legal.',
     title: 'Certificado de aptitud legal',
+    submissionEmail: {
+      to: 'informacion.fisei@uta.edu.ec',
+      subject: 'Solicitud del certificado de aptitud legal | {{apellidosNombres}}',
+      greeting: 'De mi consideración:',
+      purpose: 'Yo, {{nombres}}, con cédula de ciudadanía {{cedula}}, estudiante de la carrera de {{carrera}} de la Facultad de Ingeniería en Sistemas, Electrónica e Industrial, solicito se me extienda el certificado de aptitud legal para continuar con mi proceso de titulación, bajo la modalidad {{modalidadNombre}}.',
+      attachmentsIntro: 'Adjunto, sin unificar y numerados en el orden establecido, en una carpeta comprimida:',
+      closing: 'Por la favorable atención que se dé a la presente, agradezco y suscribo.',
+    },
     stage: 'aptitud',
     modalities: [modality],
     sourceIds: ['UT-21', 'EST-03'],
@@ -507,15 +523,21 @@ for (const modality of all) {
       {
         ...request('solicitud-aptitud', ['Anexo 15 · Solicitud', 'Solicitud del certificado de aptitud legal, dirigida al Decano, en PDF con OCR e indicando la modalidad']),
         template: 'anexo-15',
+        submissionName: 'Solicitud del certificado de aptitud legal',
       },
-      { ...personal, ...labelled(['Cédula y papeleta de votación', 'Actualizadas, a color, en un solo archivo legible y en tamaño real']) },
-      academicRecord,
+      {
+        ...personal,
+        ...labelled(['Cédula y papeleta de votación', 'Actualizadas, a color, en un solo archivo legible y en tamaño real']),
+        submissionName: 'Copia de cédula y papeleta de votación',
+      },
+      { ...academicRecord, submissionName: 'Certificado de récord académico' },
       {
         ...enablingCertificate,
         ...labelled(['Requisitos habilitantes', 'Certificado actualizado de Coordinación de Carrera con la matrícula en noveno «En proceso», las asignaturas aprobadas y por aprobar, las fechas de inicio y fin de estudios, y la aprobación de segunda lengua, cultura física, prácticas laborales, servicio comunitario y modalidad y propuesta de titulación. Se pide con «Solicitar» en el mismo oficio que el récord académico']),
         ...enablingAndRecordRequest,
+        submissionName: 'Certificación de requisitos habilitantes',
       },
-      noDebt,
+      { ...noDebt, submissionName: 'Formulario único de no adeudar' },
       ...modalityRequirements,
     ],
     outputs: [legalCertificate],

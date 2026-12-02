@@ -83,4 +83,54 @@ describe('paquete numerado', () => {
       .map((entry) => entry.name)
     expect(names).toEqual(['1. thesis.pdf', '2. mi archivo.pdf'])
   })
+  it('nombra el certificado de aptitud legal en el orden del Anexo 15', () => {
+    const aptitude = catalog.workflowDefinitions.find((definition) => definition.id === 'aptitud-legal-research')!
+    const files = [
+      file('grade-2', 'notas-2'),
+      file('final', 'final', 'Informe final del tutor.pdf'),
+      file('record', 'record', 'Récord académico.pdf'),
+      file('id', 'personal', '2. Copia de Cédula.pdf'),
+      file('request', 'solicitud-aptitud'),
+      file('enabling', 'habilitantes'),
+      file('no-debt', 'no-adeudar'),
+      file('grade-1', 'notas'),
+    ]
+    const names = submissionEntries(aptitude, workspaceWith(files), files.map((entry) => entry.version.id))
+      .map((entry) => entry.name)
+    expect(names).toEqual([
+      '1. Solicitud del certificado de aptitud legal.pdf',
+      '2. Copia de cédula y papeleta de votación.pdf',
+      '3. Certificado de récord académico.pdf',
+      '4. Certificación de requisitos habilitantes.pdf',
+      '5. Formulario único de no adeudar.pdf',
+      '6. Informe final del tutor del trabajo de titulación.pdf',
+      '7. Nota del primer calificador.pdf',
+      '8. Nota del segundo calificador.pdf',
+    ])
+  })
+  it('nombra el complexivo con el informe de asistencia y las resoluciones del examen', () => {
+    const aptitude = catalog.workflowDefinitions.find((definition) => definition.id === 'aptitud-legal-complexivo')!
+    const files = [file('attendance', 'asistencia'), file('exam-1', 'resolucion-examen'), file('exam-2', 'resolucion-examen')]
+    const names = submissionEntries(aptitude, workspaceWith(files), files.map((entry) => entry.version.id))
+      .map((entry) => entry.name)
+    expect(names).toEqual([
+      '1. Informe del docente tutor de asistencia a las tutorías.pdf',
+      '2. Resolución de aprobación del examen complexivo 1.pdf',
+      '3. Resolución de aprobación del examen complexivo 2.pdf',
+    ])
+  })
+  it('no repite la numeración de un archivo que ya viene numerado', () => {
+    const files = [file('extra', 'otra', '2. Copia de Cédula.pdf')]
+    const names = submissionEntries(graders, workspaceWith(files), ['extra']).map((entry) => entry.name)
+    expect(names).toEqual(['1. Copia de Cédula.pdf'])
+  })
+})
+
+describe('envío comprimido', () => {
+  it('envía la aptitud legal en ZIP y los avales de Biblioteca como un PDF', async () => {
+    const { sendsZip } = await import('../../src/domain/workflow')
+    const byId = (id: string) => catalog.workflowDefinitions.find((definition) => definition.id === id)!
+    expect(sendsZip(byId('aptitud-legal-research'))).toBe(true)
+    expect(sendsZip(byId('biblioteca-firma-estudiante'))).toBe(false)
+  })
 })
