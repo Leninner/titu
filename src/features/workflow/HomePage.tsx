@@ -25,6 +25,7 @@ export function HomePage() {
     month: 'long',
     timeZone: 'America/Guayaquil',
   }).format(now)
+  const today = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)
   return (
     <div className="page home">
       <header className="home-heading">
@@ -34,7 +35,7 @@ export function HomePage() {
               ? `Hola, ${workspace.profile.nombres.split(' ')[0]}`
               : 'Tu titulación, paso a paso'}
           </h1>
-          <p>{dateLabel}</p>
+          <p>{today}</p>
         </div>
         <span className="quiet-label">Tu espacio de titulación</span>
       </header>

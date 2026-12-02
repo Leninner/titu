@@ -1,0 +1,174 @@
+/* Inicio: the next step as a UTA hero */
+.focus-hero {
+  --focus-tone: #8fb4e3;
+  --focus-tone-soft: rgb(143 180 227 / 18%);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-areas:
+    'main countdown'
+    'todo countdown'
+    'cta countdown'
+    'progress progress';
+  gap: 22px 40px;
+  margin: 28px 0 32px;
+  padding: 34px 36px 26px;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(29 95 168 / 85%) 0%, transparent 55%),
+    linear-gradient(135deg, #0b2e59 0%, #123f78 60%, #1d5fa8 100%);
+  box-shadow: 0 18px 40px rgb(11 46 89 / 22%);
+  color: #fff;
+}
+.focus-hero.is-soon { --focus-tone: #ffc46b; --focus-tone-soft: rgb(255 196 107 / 16%); }
+.focus-hero.is-urgent { --focus-tone: #ff8a7a; --focus-tone-soft: rgb(255 138 122 / 18%); }
+
+.focus-main { grid-area: main; display: flex; align-items: center; gap: 18px; min-width: 0; }
+.focus-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 14%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+  color: #fff;
+}
+.focus-heading { min-width: 0; }
+.focus-heading h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.focus-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: #c9daf1;
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+
+.focus-countdown {
+  grid-area: countdown;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--focus-tone-soft), rgb(255 255 255 / 4%));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus-tone) 45%, transparent);
+}
+.focus-countdown-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--focus-tone);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.focus-countdown-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #fff;
+  font-size: 4.2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.focus-countdown-value small { color: var(--focus-tone); font-size: 1.15rem; font-weight: 700; letter-spacing: 0; }
+.focus-countdown-event { color: #dbe6f5; font-size: 0.9rem; line-height: 1.35; }
+
+.focus-todo { grid-area: todo; display: grid; gap: 10px; }
+.focus-todo-count { margin: 0; color: #c9daf1; font-size: 0.9rem; font-weight: 600; }
+.focus-missing { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.focus-missing a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 140ms ease-out;
+}
+.focus-missing a:hover { background: rgb(255 255 255 / 18%); }
+.focus-missing a svg { color: #9cc0ee; }
+.focus-missing-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 12px;
+  color: #c9daf1;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.focus-cta {
+  grid-area: cta;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgb(5 20 40 / 25%);
+  color: var(--navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease-out;
+}
+.focus-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgb(5 20 40 / 30%); }
+.focus-cta:focus-visible { outline: 3px solid #9cc0ee; outline-offset: 3px; }
+
+.focus-progress {
+  grid-area: progress;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+.focus-progress-text { flex: none; color: #c9daf1; font-size: 0.9rem; }
+.focus-progress-text strong { color: #fff; font-size: 1.05rem; }
+.focus-progress-track { display: flex; flex: 1; gap: 5px; }
+.focus-progress-track i { flex: 1; height: 8px; border-radius: 4px; background: rgb(255 255 255 / 16%); }
+.focus-progress-track i.is-done { background: #7fd1a3; }
+
+@media (max-width: 860px) {
+  .focus-hero {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'main' 'countdown' 'todo' 'cta' 'progress';
+    gap: 18px;
+    padding: 24px 20px 20px;
+  }
+  .focus-countdown { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 16px; }
+  .focus-countdown-label { flex-basis: 100%; }
+  .focus-countdown-value { font-size: 2.6rem; }
+  .focus-cta { justify-self: stretch; justify-content: center; }
+  .focus-progress { flex-direction: column; align-items: stretch; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-cta, .focus-missing a { transition: none; }
+}
+.focus-hero:not(:has(.focus-countdown)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main' 'todo' 'cta' 'progress';
+}

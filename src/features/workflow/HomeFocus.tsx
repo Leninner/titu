@@ -1,27 +1,46 @@
-import { ArrowRight, Flag } from 'lucide-react'
+import { ArrowRight, CalendarClock, CircleCheckBig, FileUp, Hourglass, ListChecks, type LucideIcon } from 'lucide-react'
 import { pendingLabel } from '../../domain/home-overview'
 import type { ProcessNode } from '../../domain/process-map'
 import { shortDate } from '../calendar/short-date'
 import { StageIcon, statusIcons, statusText } from './workflow-icons'
+import '../../styles/home-focus.css'
 
 const taskHref = (node: ProcessNode) => `#/proceso/${node.definition.id}`
 const visibleMissing = 3
 
-function daysText(days: number) {
-  if (days === 0) return 'hoy'
-  if (days === 1) return 'mañana'
-  return `en ${days} días`
+function urgencyOf(node?: ProcessNode) {
+  const reminder = node?.reminder
+  if (!node?.event || !reminder || node.status === 'done') return 'is-calm'
+  if (reminder.expired || reminder.daysRemaining <= 2) return 'is-urgent'
+  return reminder.daysRemaining <= 7 ? 'is-soon' : 'is-calm'
 }
 
-function KeyDate({ node }: { node: ProcessNode }) {
-  if (!node.event || !node.reminder || node.reminder.expired) return null
-  const date = node.event.endDate ?? node.event.startDate
+function Countdown({ node }: { node: ProcessNode }) {
+  const event = node.event
+  const reminder = node.reminder
+  if (!event || !reminder) return null
+  const days = reminder.daysRemaining
+  const [value, unit] = reminder.expired
+    ? ['!', 'Venció']
+    : days === 0 ? ['Hoy', ''] : days === 1 ? ['1', 'día'] : [String(days), 'días']
   return (
-    <p className={`focus-deadline${node.reminder.daysRemaining <= 7 ? ' is-soon' : ''}`}>
-      <Flag size={14} aria-hidden="true" />
-      {node.event.title} · {shortDate(date)} · {daysText(node.reminder.daysRemaining)}
-    </p>
+    <div className="focus-countdown">
+      <span className="focus-countdown-label"><CalendarClock size={15} aria-hidden="true" /> {reminder.expired ? 'Fecha vencida' : 'Quedan'}</span>
+      <strong className="focus-countdown-value">{value}<small>{unit}</small></strong>
+      <span className="focus-countdown-event">
+        {shortDate(event.endDate ?? event.startDate)} · {event.title}
+      </span>
+    </div>
   )
+}
+
+// Missing items arrive as "Adjuntar: X" or "Resultado pendiente: X"; the prefix becomes the icon.
+function missingItem(text: string): { Icon: LucideIcon; label: string } {
+  const [prefix, ...rest] = text.split(': ')
+  const label = rest.join(': ') || text
+  if (prefix === 'Adjuntar') return { Icon: FileUp, label }
+  if (/^Resultado pendiente/.test(prefix)) return { Icon: Hourglass, label }
+  return { Icon: ListChecks, label: text }
 }
 
 function Missing({ node }: { node: ProcessNode }) {
@@ -29,12 +48,18 @@ function Missing({ node }: { node: ProcessNode }) {
   const hidden = node.missing.length - visibleMissing
   return (
     <ul className="focus-missing" aria-label="Lo que falta">
-      {node.missing.slice(0, visibleMissing).map((item) => (
-        <li key={item}>
-          <a href={taskHref(node)}>{item}</a>
-        </li>
-      ))}
-      {hidden > 0 && <li className="focus-missing-more">+{hidden}</li>}
+      {node.missing.slice(0, visibleMissing).map((item) => {
+        const { Icon, label } = missingItem(item)
+        return (
+          <li key={item}>
+            <a href={taskHref(node)} title={item}>
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
+            </a>
+          </li>
+        )
+      })}
+      {hidden > 0 && <li className="focus-missing-more">+{hidden} más</li>}
     </ul>
   )
 }
@@ -46,30 +71,38 @@ export function FocusCard({ node, completed, total, ticks }: {
   ticks: boolean[]
 }) {
   const waiting = node?.status === 'waiting'
+  const percent = total ? Math.round((completed / total) * 100) : 0
   return (
-    <section className="focus-action" aria-label="Tu próximo trámite">
-      <div className="focus-copy">
-        {node && (
-          <span className="focus-stage">
-            <StageIcon stage={node.definition.stage} size={15} /> {waiting ? 'Esperando respuesta' : 'Siguiente paso'}
-          </span>
-        )}
-        <h2>{node?.definition.title ?? 'Todo al día'}</h2>
-        {node && !waiting && (
-          <p>{node.missing.length ? pendingLabel(node.missing.length) : 'Los requisitos están registrados'}</p>
-        )}
-        {node && !waiting && <Missing node={node} />}
-        {node && <KeyDate node={node} />}
-        <a className="button primary" href={node ? taskHref(node) : '#/documentos'}>
-          {node ? (waiting ? 'Ver seguimiento' : 'Continuar trámite') : 'Ver documentos'}
-          <ArrowRight size={17} />
-        </a>
+    <section className={`focus-hero ${urgencyOf(node)}`} aria-label="Tu próximo trámite">
+      <div className="focus-main">
+        <span className="focus-icon" aria-hidden="true">
+          {node ? <StageIcon stage={node.definition.stage} size={26} /> : <CircleCheckBig size={26} />}
+        </span>
+        <div className="focus-heading">
+          <h2>{node?.definition.title ?? 'Todo al día'}</h2>
+          <p className="focus-state">
+            {waiting ? <Hourglass size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+            <span>{node ? (waiting ? 'Esperando respuesta' : 'Tu siguiente paso') : 'No tienes trámites pendientes'}</span>
+          </p>
+        </div>
       </div>
-      <div className="focus-index">
-        <span>{completed}</span>
-        <small>de {total} etapas</small>
-        <div className="stage-ticks" aria-hidden="true">
-          {ticks.map((done, index) => <i key={index} className={done ? 'done' : ''} />)}
+      {node && <Countdown node={node} />}
+      {node && !waiting && (
+        <div className="focus-todo">
+          <p className="focus-todo-count">{node.missing.length ? pendingLabel(node.missing.length) : 'Los requisitos están registrados'}</p>
+          <Missing node={node} />
+        </div>
+      )}
+      <a className="focus-cta" href={node ? taskHref(node) : '#/documentos'}>
+        {node ? (waiting ? 'Ver seguimiento' : 'Continuar trámite') : 'Ver documentos'}
+        <ArrowRight size={18} aria-hidden="true" />
+      </a>
+      <div className="focus-progress">
+        <span className="focus-progress-text">
+          <strong>{completed}</strong> de {total} etapas · {percent} %
+        </span>
+        <div className="focus-progress-track" aria-hidden="true">
+          {ticks.map((done, index) => <i key={index} className={done ? 'is-done' : ''} />)}
         </div>
       </div>
     </section>
