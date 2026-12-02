@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { webcrypto } from 'node:crypto'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { WorkspaceProvider } from '../../src/app/WorkspaceContext'
 import { AppShell } from '../../src/app/AppShell'
@@ -29,7 +29,7 @@ it('shows the council session date and the milestones until the grades', async (
     </WorkspaceProvider>,
   )
   expect(await screen.findByText('Aún no empieza')).toBeTruthy()
-  expect(screen.getByText('Sesión Consejo: calificadores')).toBeTruthy()
+  expect(screen.getAllByText('Sesión Consejo: calificadores').length).toBeGreaterThan(0)
   expect(screen.getByText('jueves, 19 de noviembre de 2026')).toBeTruthy()
   const timeline = screen.getByRole('list', { name: 'Fechas de la designación y calificación' })
   expect([...timeline.querySelectorAll('.grader-milestone-label')].map((label) => label.textContent))
@@ -68,7 +68,10 @@ it('tells the student to wait for the grades before going back to the library', 
       <AppShell />
     </WorkspaceProvider>,
   )
-  const notice = await screen.findByRole('complementary', { name: 'Antes de este trámite' })
-  expect(notice.textContent).toContain('Designación y calificación')
+  const dialog = await screen.findByRole('dialog', { name: /Biblioteca/ })
+  expect(within(dialog).getByRole('tab', { name: /Resumen/ }).textContent).toContain('Falta un trámite previo')
+  fireEvent.click(within(dialog).getByRole('tab', { name: /Resumen/ }))
+  expect(within(dialog).getByRole('link', { name: 'Designación y calificación' }).getAttribute('href'))
+    .toBe('#/proceso/calificacion')
   expect(screen.getByText(/envíalo a Biblioteca para el aval inicial/)).toBeTruthy()
 })

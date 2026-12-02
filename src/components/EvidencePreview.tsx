@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { downloadBlob, errorMessage } from './download'
 import type { DocumentVersion } from '../domain/types'
 import { repository } from '../storage/repository'
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 export function EvidencePreview({
   version,
@@ -11,23 +12,11 @@ export function EvidencePreview({
   version: DocumentVersion
   onClose: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [url, setUrl] = useState('')
   const [blob, setBlob] = useState<Blob | null>(null)
   const [error, setError] = useState('')
   const isPdf = version.mime === 'application/pdf' || /\.pdf$/i.test(version.originalName)
   const isImage = version.mime.startsWith('image/') || /\.(png|jpe?g)$/i.test(version.originalName)
-
-  useEffect(() => {
-    const element = dialog.current
-    if (!element) return
-    if (typeof element.showModal === 'function') element.showModal()
-    else element.setAttribute('open', '')
-    return () => {
-      if (typeof element.close === 'function' && element.open) element.close()
-      else element.removeAttribute('open')
-    }
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -52,15 +41,9 @@ export function EvidencePreview({
   }, [version.blobId, isPdf, isImage])
 
   return (
-    // Clicking the backdrop closes the dialog; Escape is handled by onCancel.
-    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-    <dialog
-      ref={dialog}
-      className="evidence-preview"
-      aria-label={`Vista previa de ${version.originalName}`}
-      onCancel={(event) => { event.preventDefault(); onClose() }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
-    >
+    <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
+    <DialogContent className="evidence-preview" aria-describedby={undefined}>
+      <DialogTitle className="visually-hidden">Vista previa de {version.originalName}</DialogTitle>
       <div className="evidence-preview-header">
         <div>
           <strong>{version.originalName}</strong>
@@ -97,6 +80,7 @@ export function EvidencePreview({
           </div>
         )}
       </div>
-    </dialog>
+    </DialogContent>
+    </Dialog>
   )
 }

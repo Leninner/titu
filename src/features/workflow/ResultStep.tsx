@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import { catalog } from '../../catalog'
 import { outputUsage, unavailableAsOutput } from '../../domain/output-chain'
@@ -33,29 +33,24 @@ export function ResultStep({
   outputs,
   missingInputs,
   missingOutputs,
-  canComplete,
   lead,
   files,
+  observation,
+  onObservationChange,
   onTaskChange,
-  onComplete,
-  onObserve,
-  onReopen,
 }: {
   definition: WorkflowDefinition
   task: TaskRecord
   outputs: Requirement[]
   missingInputs: string[]
   missingOutputs: string[]
-  canComplete: boolean
   lead?: ReactNode
   files: FileHandlers
+  observation?: string
+  onObservationChange: (note: string) => void
   onTaskChange: (task: TaskRecord) => void
-  onComplete: () => void
-  onObserve: (note: string) => void
-  onReopen: () => void
 }) {
-  const { workspace, busy } = useWorkspace()
-  const [observation, setObservation] = useState<string>()
+  const { workspace } = useWorkspace()
   const documents = fileRequirements(outputs)
   const unavailableIds = unavailableAsOutput(task.id, workspace)
   const panel = (
@@ -85,40 +80,11 @@ export function ResultStep({
         ? <MissingList title={lead ? 'Falta para completar' : 'Falta en la entrega'} items={missing} />
         : missingOutputs.length > 0 && <MissingList title="Falta para completar" items={missingOutputs} />)}
       {observation !== undefined && (
-        <div className="task-observation">
-          <label className="field">
-            <span>Observación recibida</span>
-            <textarea value={observation} onChange={(event) => setObservation(event.target.value)} />
-          </label>
-          <div className="actions">
-            <button
-              className="primary"
-              disabled={busy || !observation.trim()}
-              onClick={() => {
-                onObserve(observation)
-                setObservation(undefined)
-              }}
-            >
-              Guardar observación
-            </button>
-            <button disabled={busy} onClick={() => setObservation(undefined)}>Cancelar</button>
-          </div>
-        </div>
+        <label className="field task-observation">
+          <span>Observación recibida</span>
+          <textarea value={observation} onChange={(event) => onObservationChange(event.target.value)} />
+        </label>
       )}
-      <div className="actions task-result-actions">
-        {task.status === 'completed' ? (
-          <button disabled={busy} onClick={onReopen}>Reabrir trámite</button>
-        ) : (
-          <button className="primary" disabled={busy || !canComplete} onClick={onComplete}>
-            Completar trámite
-          </button>
-        )}
-        {observation === undefined && task.status !== 'completed' && (
-          <button disabled={busy} onClick={() => setObservation(task.note)}>
-            Hay una observación
-          </button>
-        )}
-      </div>
     </>
   )
 }

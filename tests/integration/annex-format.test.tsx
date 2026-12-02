@@ -45,7 +45,7 @@ it('fills the Anexo 10 from the profile and downloads it without storing it in D
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   const card = within(screen.getByRole('article', { name: 'Anexo 10 · Solicitud' }))
   fireEvent.click(card.getByRole('button', { name: 'Formato' }))
 
@@ -92,7 +92,7 @@ it('fills the company compliance letter from the company data in the profile', a
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   const card = within(screen.getByRole('article', { name: 'Empresa al 100 %' }))
   fireEvent.click(card.getByRole('button', { name: 'Formato' }))
 
@@ -119,7 +119,7 @@ it('shows the company data saved in the profile after the format was first opene
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   const card = within(screen.getByRole('article', { name: 'Empresa al 100 %' }))
   fireEvent.click(card.getByRole('button', { name: 'Formato' }))
   const first = within(await screen.findByRole('dialog', { name: /Cumplimiento empresarial/ }))
@@ -134,7 +134,7 @@ it('shows the company data saved in the profile after the format was first opene
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   fireEvent.click(
     within(screen.getByRole('article', { name: 'Empresa al 100 %' })).getByRole('button', { name: 'Formato' }),
   )
@@ -161,7 +161,7 @@ it('fills the Anexo 14 of the student modality with address and institutional em
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   fireEvent.click(
     within(screen.getByRole('article', { name: 'Anexo 14 · Solicitud' })).getByRole('button', { name: 'Formato' }),
   )
@@ -189,7 +189,7 @@ it('requests the enabling requirements certificate with a ready email and letter
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   fireEvent.click(
     within(screen.getByRole('article', { name: 'Requisitos habilitantes' })).getByRole('button', { name: 'Solicitar' }),
   )
@@ -220,7 +220,7 @@ it('fills the Anexo 15 addressed to the dean with the student modality', async (
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   fireEvent.click(
     within(screen.getByRole('article', { name: 'Anexo 15 · Solicitud' })).getByRole('button', { name: 'Formato' }),
   )
@@ -244,7 +244,7 @@ it('requests the review endorsement with only the email to the graduation unit',
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('button', { name: 'Historial de estados' })
   fireEvent.click(
     within(screen.getByRole('article', { name: 'Aval de informes' })).getByRole('button', { name: 'Solicitar' }),
   )
@@ -275,7 +275,7 @@ it('lets the student review a request marked after a profile change and download
         <AppShell />
       </WorkspaceProvider>,
     )
-    await screen.findByRole('button', { name: 'Cómo se tramita' })
+    await screen.findByRole('button', { name: 'Historial de estados' })
     fireEvent.click(
       within(screen.getByRole('article', { name: 'Requisitos habilitantes' })).getByRole('button', { name: 'Solicitar' }),
     )

@@ -142,10 +142,18 @@ it('opens the process map by default and shows a step with its documents in a di
     name: 'Propuesta y aprobación de modalidad',
   }))
   expect(panel.getByRole('heading', { name: 'Anexo 1 · Solicitud de modalidad' })).toBeTruthy()
-  expect(panel.getByRole('link', { name: /Abrir trámite completo/ }).getAttribute('href'))
-    .toBe('#/proceso/propuesta')
+  expect(panel.queryByRole('link', { name: /Abrir trámite completo/ })).toBeNull()
+  const steps = within(panel.getByRole('tablist', { name: 'Pasos del trámite' }))
+  expect(steps.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+    expect.stringContaining('Resumen'),
+    expect.stringContaining('Preparar'),
+    expect.stringContaining('Enviar'),
+    expect.stringContaining('Resultado'),
+  ])
+  expect(window.location.hash).toBe('#/proceso/propuesta')
   fireEvent.click(panel.getByRole('button', { name: 'Cerrar detalle' }))
-  expect(screen.queryByRole('dialog')).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(window.location.hash).toBe('#/proceso')
   expect(screen.getByRole('region', { name: 'Guía del informe final' })).toBeTruthy()
   expect(screen.getByRole('button', { name: /^Cambio de modalidad · si lo necesitas/ })).toBeTruthy()
 })
@@ -352,7 +360,7 @@ it('drops multiple originals into their category without changing other cards an
   const bytes = await Promise.all(snapshot.blobs.map((blob) => blob.data.text()))
   expect(bytes.sort()).toEqual(['first original', 'second original'])
 })
-it('shows the generated Anexo 11 read-only in the map dialog', async () => {
+it('edits the generated Anexo 11 inside the map dialog', async () => {
   window.localStorage.clear()
   const profile = {
     ...newProfile(),
@@ -378,11 +386,7 @@ it('shows the generated Anexo 11 read-only in the map dialog', async () => {
   await screen.findByRole('heading', { name: 'Mi proceso', level: 1 })
   fireEvent.click(await screen.findByRole('button', { name: /^Informe final de avance del tutor ·/ }))
   const dialog = within(await screen.findByRole('dialog', { name: 'Informe final de avance del tutor' }))
-  const annex = within(dialog.getByRole('region', { name: 'Anexo 11 · Informe final' }))
-  expect(annex.getByText('1 actividad')).toBeTruthy()
-  const paper = within(annex.getByRole('article', { name: 'Documento' }))
-  expect((paper.getByLabelText('Actividad 1') as HTMLTextAreaElement).value).toBe('Diseño del sistema')
-  expect((paper.getByLabelText('Actividad 1') as HTMLTextAreaElement).readOnly).toBe(true)
-  expect(paper.queryAllByRole('textbox').filter((item) => item.getAttribute('contenteditable') === 'plaintext-only')).toHaveLength(0)
+  expect((await dialog.findByLabelText('Actividad 1') as HTMLTextAreaElement).value).toBe('Diseño del sistema')
+  expect((dialog.getByLabelText('Actividad 1') as HTMLTextAreaElement).readOnly).toBe(false)
   expect(dialog.queryByText('Este paso no pide documentos.')).toBeNull()
 })

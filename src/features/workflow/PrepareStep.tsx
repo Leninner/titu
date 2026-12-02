@@ -1,11 +1,9 @@
 import { useWorkspace } from '../../app/WorkspaceContext'
 import type { DocumentVersion, Requirement, TaskRecord, WorkflowDefinition } from '../../domain/types'
-import { sendsZip } from '../../domain/workflow'
 import { FinalReportEditor } from './FinalReportEditor'
 import { MonthlyReportCards } from './MonthlyReportCards'
 import { RequirementFields } from './RequirementFields'
 import { RequirementsPanel, type FileRequirement } from './RequirementsPanel'
-import { SubmissionZipButton } from './SubmissionZipButton'
 import type { EvidenceRevision } from './evidence-actions'
 
 export interface FileHandlers {
@@ -23,23 +21,17 @@ export function PrepareStep({
   task,
   inputs,
   selectedIds,
-  ready,
-  dirty,
   files,
   onTaskChange,
-  onSave,
 }: {
   definition: WorkflowDefinition
   task: TaskRecord
   inputs: Requirement[]
   selectedIds: string[]
-  ready: boolean
-  dirty: boolean
   files: FileHandlers
   onTaskChange: (task: TaskRecord) => void
-  onSave: () => void
 }) {
-  const { workspace, busy } = useWorkspace()
+  const { workspace } = useWorkspace()
   const documents = fileRequirements(inputs)
   const inputCategories = new Set(inputs.map((requirement) => requirement.category))
   const monthly = documents.find((requirement) => requirement.category === 'mensual')
@@ -94,17 +86,6 @@ export function PrepareStep({
             onChange={(event) => onTaskChange({ ...task, note: event.target.value })}
           />
         </label>
-        <output className="hint">
-          {busy ? 'Guardando…' : dirty ? 'Cambios sin guardar' : 'Guardado'}
-        </output>
-        <div className="actions">
-          <button className="primary" disabled={busy} onClick={onSave}>
-            Guardar cambios
-          </button>
-          {sendsZip(definition) && (
-            <SubmissionZipButton definition={definition} selectedIds={selectedIds} ready={ready} />
-          )}
-        </div>
       </div>}
     </>
   )

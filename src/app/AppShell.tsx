@@ -51,7 +51,6 @@ export function AppShell() {
   const [hash, setHash] = useState(window.location.hash)
   const [search, setSearch] = useState('')
   const [editorHeader, setEditorHeader] = useState<HTMLDivElement | null>(null)
-  const [taskHeader, setTaskHeader] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     const update = () => {
       setHash(window.location.hash)
@@ -66,8 +65,6 @@ export function AppShell() {
   const period = workspace.profile?.periodo === '2026-07-12'
     ? 'Julio – diciembre 2026'
     : 'Período personalizado'
-  const selectedWorkflow =
-    route === 'proceso' ? catalog.workflowDefinitions.find((definition) => definition.id === id) : undefined
   const results = [
     ...catalog.workflowDefinitions
       .filter((definition) => definition.modalities.includes(workspace.profile!.modalidad))
@@ -124,18 +121,9 @@ export function AppShell() {
         </div>
       </aside>
       <div className="workspace-main">
-        <header className={`topbar${(route === 'anexos' && draft) || selectedWorkflow ? ' topbar-document' : ''}`}>
+        <header className={`topbar${route === 'anexos' && draft ? ' topbar-document' : ''}`}>
           {route === 'anexos' && draft ? (
             <div className="topbar-editor-slot" ref={setEditorHeader} />
-          ) : selectedWorkflow ? (
-            <>
-              <nav className="editor-breadcrumb topbar-workflow-breadcrumb" aria-label="Ubicación del trámite">
-                <a href="#/proceso">Mi proceso</a>
-                <ChevronRight size={15} aria-hidden="true" />
-                <h1 aria-current="page">{selectedWorkflow.title}</h1>
-              </nav>
-              <div className="topbar-task-slot" ref={setTaskHeader} />
-            </>
           ) : route === 'proceso' ? (
             <nav className="editor-breadcrumb topbar-workflow-breadcrumb" aria-label="Ubicación">
               <span className="topbar-period">{period}</span>
@@ -187,7 +175,7 @@ export function AppShell() {
             )}
             <div hidden={!!search}>
               {route === 'proceso' ? (
-                <WorkflowPage selectedId={id} headerTarget={taskHeader} />
+                <WorkflowPage selectedId={id} />
               ) : route === 'documentos' ? (
                 <DocumentsPage />
               ) : route === 'anexos' ? (

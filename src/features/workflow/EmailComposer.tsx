@@ -1,21 +1,16 @@
 import { useState } from 'react'
-import { Check, Copy, Mail, Paperclip } from 'lucide-react'
+import { Check, Copy, Paperclip } from 'lucide-react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import type { TaskRecord, WorkflowDefinition } from '../../domain/types'
 import { sendsZip } from '../../domain/workflow'
 import { buildSubmissionEmail } from '../../domain/submission-email'
-import { SubmissionZipButton } from './SubmissionZipButton'
 
 export function EmailComposer({
   definition,
   task,
-  selectedIds,
-  ready,
 }: {
   definition: WorkflowDefinition
   task: TaskRecord
-  selectedIds: string[]
-  ready: boolean
 }) {
   const { workspace, run } = useWorkspace()
   const [copyReceipt, setCopyReceipt] = useState({ part: '', content: '' })
@@ -32,14 +27,7 @@ export function EmailComposer({
       setCopyReceipt({ part, content })
     })
   return (
-    <section className="email-composer">
-      <div className="email-heading">
-        <div>
-          <Mail size={18} />
-          <h3>Tu correo, preparado</h3>
-        </div>
-        <span className="draft-tag">Borrador</span>
-      </div>
+    <section className="email-composer" aria-label="Tu correo, preparado">
       <div className="email-meta">
         {recipient && (
           <div>
@@ -82,6 +70,23 @@ export function EmailComposer({
           </div>
         )}
       </div>
+      <div className="email-body-head">
+        <span>Mensaje</span>
+        {customBody !== null && (
+          <button type="button" className="text-button" onClick={() => setCustomBody(null)}>
+            Restablecer
+          </button>
+        )}
+        <button
+          type="button"
+          className="icon-button"
+          title="Copiar mensaje"
+          aria-label="Copiar mensaje"
+          onClick={() => copy('body', body)}
+        >
+          {copied === 'body' ? <Check size={15} /> : <Copy size={15} />}
+        </button>
+      </div>
       <label className="email-body">
         <span className="visually-hidden">Mensaje de correo</span>
         <textarea
@@ -109,25 +114,6 @@ export function EmailComposer({
             : 'Todavía no seleccionaste documentos'}
         </span>
         <small>{sendsZip(definition) ? 'Adjunta el ZIP manualmente' : 'Adjunta el PDF, sin comprimir'}</small>
-      </div>
-      <div className="email-actions">
-        <button className="primary" onClick={() => copy('body', body)}>
-          {copied === 'body' ? <Check size={16} /> : <Copy size={16} />}
-          {copied === 'body' ? 'Mensaje copiado' : 'Copiar mensaje'}
-        </button>
-        {sendsZip(definition) && (
-          <SubmissionZipButton
-            definition={definition}
-            selectedIds={selectedIds}
-            ready={ready}
-            label="Descargar ZIP"
-          />
-        )}
-        {customBody !== null && (
-          <button className="text-button" onClick={() => setCustomBody(null)}>
-            Restablecer borrador
-          </button>
-        )}
       </div>
     </section>
   )

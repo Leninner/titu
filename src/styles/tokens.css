@@ -620,18 +620,6 @@ summary {
 .task-detail {
   width: 100%;
 }
-.page.workflow-detail-page {
-  max-width: var(--content-max-width);
-}
-.task-role {
-  flex: none;
-  background: #ecf1f7;
-  color: #475d78;
-  border-radius: 999px;
-  padding: 6px 11px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
 .task-section {
   margin-top: 32px;
   scroll-margin-top: 20px;
@@ -746,19 +734,9 @@ summary {
   font-size: 0.81rem;
 }
 .evidence-preview {
-  position: fixed;
   width: min(900px, calc(100vw - 32px));
-  max-width: none;
   height: min(86vh, 900px);
-  max-height: none;
-  padding: 0;
-  border: 1px solid #dee4eb;
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 18px 55px #29303833;
-  color: var(--text);
 }
-.evidence-preview::backdrop { background: #1a212a99; }
 .evidence-preview-header {
   display: flex;
   align-items: center;
@@ -1765,15 +1743,6 @@ summary {
   margin-left: auto;
   font-size: 0.67rem;
 }
-.email-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 16px 22px;
-}
-.email-actions button {
-  font-size: 0.78rem;
-}
 .submission-register {
   margin: 25px 0 35px;
   border-bottom: 1px solid var(--border);
@@ -1854,8 +1823,7 @@ summary {
   }
   .email-meta,
   .email-body,
-  .email-heading,
-  .email-actions {
+  .email-heading {
     padding-inline: 16px;
   }
 }

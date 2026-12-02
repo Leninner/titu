@@ -35,11 +35,11 @@ async function openTask(id: string, title: string) {
       <AppShell />
     </WorkspaceProvider>,
   )
-  await screen.findByRole('heading', { name: title, level: 1 })
-  await screen.findByRole('button', { name: 'Cómo se tramita' })
+  await screen.findByRole('dialog', { name: title })
+  await screen.findByRole('button', { name: 'Historial de estados' })
 }
 
-it('shows only relevant versions inside each requirement and places the return link in the header', async () => {
+it('shows only relevant versions inside each requirement and closes back to the map', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'complexivo' })
   const personal = await repository.addDocumentVersion({
     file: new Blob(['personal'], { type: 'image/png' }),
@@ -53,12 +53,7 @@ it('shows only relevant versions inside each requirement and places the return l
   })
   await openTask('propuesta', 'Propuesta y aprobación de modalidad')
 
-  const location = within(screen.getByRole('banner')).getByRole('navigation', {
-    name: 'Ubicación del trámite',
-  })
-  expect(within(location).getByRole('link', { name: 'Mi proceso' }).getAttribute('href')).toBe(
-    '#/proceso',
-  )
+  expect(screen.getByRole('button', { name: 'Cerrar detalle' })).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Archivos de esta entrega' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Cómo se guardan los archivos' })).toBeNull()
   // Every requirement is its own card, so done and missing ones show side by side.
@@ -131,7 +126,8 @@ it('previews an uploaded image without leaving the workflow', async () => {
   const preview = await screen.findByRole('dialog', { name: /Vista previa de cedula.png/ })
   expect((await within(preview).findByRole('img', { name: 'Vista previa de cedula.png' })).getAttribute('src')).toBe('blob:preview')
   fireEvent.click(within(preview).getByRole('button', { name: 'Cerrar vista previa' }))
-  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.queryByRole('dialog', { name: /Vista previa/ })).toBeNull()
+  expect(screen.getByRole('dialog', { name: 'Propuesta y aprobación de modalidad' })).toBeTruthy()
   expect(createObjectURL).toHaveBeenCalledOnce()
   expect(revokeObjectURL).toHaveBeenCalledWith('blob:preview')
 })
@@ -177,10 +173,10 @@ it('registers the Council resolution in Resultado, completes the proposal and re
   expect(screen.getByRole('tab', { name: /Resultado/ }).getAttribute('aria-selected')).toBe('true')
   expect(screen.getByRole('tab', { name: /Enviar/ }).textContent).toContain('enviado 3 nov')
   expect(screen.getByRole('tab', { name: /Preparar/ }).textContent).toContain('listo')
-  expect(screen.queryByRole('heading', { name: 'Tu correo, preparado' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Tu correo, preparado' })).toBeNull()
   expect(screen.queryByRole('complementary', { name: 'Siguiente paso' })).toBeNull()
   fireEvent.click(screen.getByRole('tab', { name: /Enviar/ }))
-  expect(screen.getByRole('heading', { name: 'Tu correo, preparado' })).toBeTruthy()
+  expect(screen.getByRole('region', { name: 'Tu correo, preparado' })).toBeTruthy()
   expect(screen.queryByLabelText('Destinatario (verificar)')).toBeNull()
   expect(screen.queryByLabelText(/Fecha y hora del envío/)).toBeNull()
   expect(screen.getByRole('button', { name: 'Confirmar envío' })).toBeTruthy()
@@ -223,7 +219,7 @@ it('registers the Council resolution in Resultado, completes the proposal and re
     window.history.replaceState(null, '', '#/proceso/calificadores-research')
     window.dispatchEvent(new HashChangeEvent('hashchange'))
   })
-  await screen.findByRole('heading', { name: 'Designación de calificadores del Proyecto', level: 1 })
+  await screen.findByRole('dialog', { name: 'Designación de calificadores del Proyecto' })
   expect(screen.getByRole('tab', { name: /Preparar/ }).getAttribute('aria-selected')).toBe('true')
   const resolution = screen.getByRole('checkbox', {
     name: 'Incluir Resolución de Consejo Directivo.png en esta entrega',
@@ -241,7 +237,10 @@ it('registers the Council resolution in Resultado, completes the proposal and re
 it('shows only Resultado for a workflow without inputs and records an observation', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
   await openTask('defensa', 'Sustentación o incorporación')
-  expect(screen.queryByRole('tablist')).toBeNull()
+  expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+    expect.stringContaining('Resumen'),
+    expect.stringContaining('Resultado'),
+  ])
   expect(screen.getByRole('article', { name: 'Acta de sustentación' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Hay una observación' }))
   fireEvent.change(screen.getByLabelText('Observación recibida'), {
@@ -255,7 +254,7 @@ it('shows only Resultado for a workflow without inputs and records an observatio
   })
 })
 
-it('opens the state history and sources from the task menu', async () => {
+it('follows the guide in Resumen and opens history and sources from the header', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
   await repository.saveTask({
     ...emptyTask('propuesta'),
@@ -269,21 +268,19 @@ it('opens the state history and sources from the task menu', async () => {
   const detail = avales.getByRole('button', { name: 'Detalle de Capturas de los avales' })
   expect(document.getElementById(detail.getAttribute('aria-describedby')!)?.textContent)
     .toContain('Coordinador de Carrera')
-  fireEvent.click(screen.getByRole('button', { name: 'Cómo se tramita' }))
-  const guide = within(await screen.findByRole('dialog', { name: 'Cómo se tramita' }))
-  expect(guide.getAllByRole('listitem').length).toBeGreaterThan(3)
-  expect(guide.getByText(/exámenes de recuperación/)).toBeTruthy()
-  expect(guide.getByText('Consejo Directivo')).toBeTruthy()
-  expect(guide.getByRole('heading', { name: 'Ten en cuenta' })).toBeTruthy()
-  fireEvent.click(guide.getByRole('button', { name: 'Cerrar' }))
+  fireEvent.click(screen.getByRole('tab', { name: /Resumen/ }))
+  const tracker = within(screen.getByRole('list', { name: 'Seguimiento del trámite' }))
+  expect(tracker.getAllByRole('listitem').length).toBeGreaterThan(3)
+  expect(tracker.getByText(/exámenes de recuperación/)).toBeTruthy()
+  expect(tracker.getByText('Consejo Directivo')).toBeTruthy()
+  expect(tracker.getAllByText('Te toca')).toHaveLength(1)
+  expect(screen.getByRole('region', { name: 'Ten en cuenta' })).toBeTruthy()
   expect(screen.queryByText('Historial de estados')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Más opciones del trámite' }))
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Historial de estados' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Historial de estados' }))
   const history = within(await screen.findByRole('dialog', { name: 'Historial de estados' }))
   expect(history.getByText('Avales solicitados')).toBeTruthy()
   fireEvent.click(history.getByRole('button', { name: 'Cerrar' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Más opciones del trámite' }))
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Fuentes y criterios' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Fuentes y criterios' }))
   expect(within(await screen.findByRole('dialog', { name: 'Fuentes y criterios' }))
     .getByRole('link', { name: /UT-05/ })).toBeTruthy()
 })
@@ -347,8 +344,8 @@ it('shows one card per month and completes the monthly reports by itself once al
     reportAnalysis: { recognized: true, month: '2026-08', progress: 20 },
   })
   await openTask('desarrollo', 'Informes mensuales de avance')
-  expect(screen.queryByRole('tablist')).toBeNull()
-  expect(screen.queryByRole('heading', { name: 'Tu correo, preparado' })).toBeNull()
+  expect(screen.queryByRole('tab', { name: /Enviar/ })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Tu correo, preparado' })).toBeNull()
   expect(screen.getByRole('article', { name: 'Agregar mes' })).toBeTruthy()
   expect(screen.getByText(/0 de 2 meses listos/)).toBeTruthy()
 
@@ -492,7 +489,7 @@ it('gathers the signatures and the signed work in one view and marks them all at
   await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
   await openTask('biblioteca-firmas-docentes', 'Biblioteca: firmas del tutor, calificadores y Decano')
 
-  expect(screen.queryAllByRole('tab')).toEqual([])
+  expect(screen.queryByRole('tab', { name: /Preparar/ })).toBeNull()
   const list = within(screen.getByRole('region', { name: 'Firmas del trabajo' }))
   expect(list.getAllByRole('checkbox').map((box) => box.getAttribute('aria-label'))).toEqual([
     '1. Firma del tutor', '2. Firma del primer calificador', '3. Firma del segundo calificador', '4. Firma del Decano',

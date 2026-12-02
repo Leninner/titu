@@ -28,7 +28,7 @@ function useStageDate(definition: WorkflowDefinition, now: Date) {
   return event && effectiveEvent(event)
 }
 
-export function InformationalDetail({ definition }: { definition: WorkflowDefinition }) {
+export function InformationalDetail({ definition, embedded = false }: { definition: WorkflowDefinition; embedded?: boolean }) {
   const { workspace } = useWorkspace()
   const now = useCurrentTime()
   const status = informationalStatus(definition, workspace, catalog, now)
@@ -40,7 +40,7 @@ export function InformationalDetail({ definition }: { definition: WorkflowDefini
         <span className={`process-panel-status is-${status}`}>
           <Icon size={14} aria-hidden="true" /> {informationalLabel(definition, workspace, catalog, now)}
         </span>
-        <p>{definition.summary}</p>
+        {!embedded && <p>{definition.summary}</p>}
         {event && status !== 'done' && (
           <div className="informational-date">
             <CalendarClock size={20} aria-hidden="true" />

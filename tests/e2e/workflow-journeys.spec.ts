@@ -85,7 +85,8 @@ async function fill(
       }
     else if (['grade-1', 'grade-2', 'similarity', 'attendance'].includes(requirement.id))
       await page.getByLabel(requirement.label, { exact: true }).fill(sample(requirement.id))
-    else await page.getByLabel(requirement.label, { exact: true }).check()
+    // Signature rows hide the native checkbox behind their visible mark.
+    else await page.getByLabel(requirement.label, { exact: true }).check({ force: true })
   }
 }
 
@@ -183,15 +184,16 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
         await reuseLegalVersions(page, modality)
         await page.reload()
       }
-      await expect(page.getByRole('heading', { name: definition.title, exact: true, level: 1 })).toBeVisible()
+      await expect(page.getByRole('dialog', { name: definition.title, exact: true })).toBeVisible()
       if (definition.informational) {
         await expect(page.getByRole('button', { name: 'Completar trámite' })).toHaveCount(0)
         continue
       }
       const inputs = inputsOf(definition)
       const outputs = outputsOf(definition)
-      const stepped = inputs.length > 0 && !definition.autoComplete
-      await expect(page.getByRole('tablist')).toHaveCount(stepped ? 1 : 0)
+      const stepped = inputs.length > 0 && !definition.autoComplete && !definition.collectsSignatures
+      const prepares = inputs.length > 0 && !definition.collectsSignatures
+      await expect(page.getByRole('tab', { name: /^Preparar/ })).toHaveCount(prepares ? 1 : 0)
       if (stepped) await openStep(page, 'Preparar')
       await fill(page, inputs, versions)
       await expectRejected(page, inputs, 'similarity', '11')
@@ -217,7 +219,7 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
       if (definition.id.startsWith('aptitud-legal-'))
         await submit(page, definition.id)
       if (definition.autoComplete) {
-        await expect(page.getByRole('tablist')).toHaveCount(0)
+        await expect(page.getByRole('tab', { name: /^Enviar/ })).toHaveCount(0)
         await expectStatus(page, definition.id, 'completed')
         continue
       }
