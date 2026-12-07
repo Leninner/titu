@@ -508,7 +508,7 @@ for (const modality of all) {
       to: 'informacion.fisei@uta.edu.ec',
       subject: 'Solicitud del certificado de aptitud legal | {{apellidosNombres}}',
       greeting: 'De mi consideración:',
-      purpose: 'Yo, {{nombres}}, con cédula de ciudadanía {{cedula}}, estudiante de la carrera de {{carrera}} de la Facultad de Ingeniería en Sistemas, Electrónica e Industrial, solicito se me extienda el certificado de aptitud legal para continuar con mi proceso de titulación, bajo la modalidad {{modalidadNombre}}.',
+      purpose: 'Solicito se me extienda el certificado de aptitud legal para continuar con mi proceso de titulación, bajo la modalidad {{modalidadNombre}}.',
       attachmentsIntro: 'Adjunto, sin unificar y numerados en el orden establecido, en una carpeta comprimida:',
       closing: 'Por la favorable atención que se dé a la presente, agradezco y suscribo.',
     },

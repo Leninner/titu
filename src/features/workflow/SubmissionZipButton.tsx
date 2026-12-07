@@ -2,6 +2,7 @@ import { Download } from 'lucide-react'
 import { useWorkspace } from '../../app/WorkspaceContext'
 import { downloadBlob } from '../../components/download'
 import type { WorkflowDefinition } from '../../domain/types'
+import { submissionZipName } from '../../domain/student-name'
 import { submissionEntries } from '../../domain/submission-entries'
 import { submissionZip } from '../../export/submission-zip'
 import { repository } from '../../storage/repository'
@@ -25,7 +26,7 @@ export function SubmissionZipButton({
           await repository.snapshot(),
           submissionEntries(definition, workspace, selectedIds),
         ),
-        `${ready ? 'paquete' : 'borrador'}-${definition.id}.zip`,
+        submissionZipName(workspace.profile?.nombres, definition),
       ),
     )
   return (

@@ -155,7 +155,7 @@ describe('correo preparado', () => {
     }
     const email = buildSubmissionEmail(aptitude, { ...task, definitionId: aptitude.id, id: aptitude.id, evidenceVersionIds: ['v1'] }, workspace)
     expect(email.to).toBe('informacion.fisei@uta.edu.ec')
-    expect(email.body).toMatch(/^De mi consideración:\n\nYo, Lenin Giovanni Mazabanda Pullutaxi, con cédula de ciudadanía 1850994623, estudiante de la carrera de Software/)
+    expect(email.body).toMatch(/^De mi consideración:\n\nSolicito se me extienda el certificado de aptitud legal para continuar con mi proceso de titulación, bajo la modalidad Proyecto de Investigación\.\n\nAdjunto/)
     expect(email.body).toContain('bajo la modalidad Proyecto de Investigación.')
     expect(email.body).not.toContain('Carrera: Software')
     expect(email.body).toContain([
