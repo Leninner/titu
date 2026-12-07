@@ -465,3 +465,55 @@
 }
 .req-viewer-strip .file-tile-preview { cursor: pointer; }
 .document-viewer .file-row-links { margin-top: 0; }
+
+/* Electronic signatures read from the PDF */
+.sig-panel {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #cfe5d6;
+  border-radius: 10px;
+  background: #f3f9f5;
+  font-size: 0.8rem;
+}
+.sig-panel.is-none {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.sig-panel.is-none svg { flex: none; }
+.sig-panel.is-warning { border-color: #f0dcb8; background: #fdf8ee; }
+.sig-panel.is-invalid { border-color: #efc9c4; background: #fdf3f2; }
+.sig-panel h5 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: #285e40;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.sig-panel.is-warning h5 { color: #7d4f00; }
+.sig-panel.is-invalid h5 { color: var(--error); }
+.sig-panel ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sig-panel li { display: grid; gap: 1px; padding-left: 10px; border-left: 2px solid #9fcdb0; }
+.sig-panel li.is-invalid { border-left-color: var(--error); }
+.sig-signer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sig-signer strong { font-weight: 600; }
+.sig-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.sig-meta { color: var(--muted); font-size: 0.76rem; }
+.sig-problem { color: var(--error); font-weight: 600; }
+.sig-caution { margin: 0; color: #7d4510; }

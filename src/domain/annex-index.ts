@@ -1,4 +1,5 @@
 import { validateAnnex, withCurrentProfile } from './annex'
+import { countsAsSigned } from './signatures'
 import { monthLabel } from './monthly-report'
 import type { AnnexDraft, AnnexStage, Modality, TemplateDefinition, Workspace } from './types'
 
@@ -60,7 +61,7 @@ export function annexStatus(draft: AnnexDraft | undefined, workspace: Workspace)
   if (!exported.length) return isComplete(draft, workspace) ? 'draft' : 'incomplete'
   const documentIds = new Set(exported.map((version) => version.documentId))
   const signed = workspace.versions.some(
-    (version) => documentIds.has(version.documentId) && version.signatureStatus === 'reported-signed',
+    (version) => documentIds.has(version.documentId) && countsAsSigned(version),
   )
   return signed ? 'signed' : 'exported'
 }

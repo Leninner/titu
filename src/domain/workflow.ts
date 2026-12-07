@@ -6,6 +6,7 @@ import type {
   WorkflowDefinition,
   Workspace,
 } from './types'
+import { countsAsSigned, invalidSignatures } from './signatures'
 import { noDebtSubmissionDate, noDebtValidity } from './dates'
 import { evidenceIdsForTask } from './task-evidence'
 import { monthlyCoverage, monthlyGaps } from './monthly-report'
@@ -99,9 +100,10 @@ function fileGap(
   if (requirement.category === 'mensual')
     return monthlyGaps(monthlyCoverage(evidence, workspace, catalog, !!requirement.signed))[0]
   const signedEvidence = requirement.signed
-    ? evidence.filter((version) => version.signatureStatus === 'reported-signed')
+    ? evidence.filter(countsAsSigned)
     : evidence
-  if (!signedEvidence.length) return `Firma pendiente: ${requirement.label}`
+  if (!signedEvidence.length)
+    return `${evidence.some((version) => invalidSignatures(version).length) ? 'Firma electrónica inválida' : 'Firma pendiente'}: ${requirement.label}`
   if (requirement.category === 'no-adeudar') {
     const submissionDate = noDebtSubmissionDate(workspace, now)
     const validities = signedEvidence.map((version) => noDebtValidity(version.issuedOn, submissionDate))

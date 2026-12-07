@@ -96,6 +96,17 @@ export interface DocumentVersion {
   signatureStatus: 'unsigned' | 'pending' | 'reported-signed'
   textualPdfStatus: 'unknown' | 'text-detected' | 'no-text-detected'
   reportAnalysis?: MonthlyReportAnalysis
+  // Electronic signatures read from the PDF; absent until the file is inspected.
+  signatures?: ElectronicSignature[]
+}
+export interface ElectronicSignature {
+  signer: string
+  cedula?: string
+  issuer: string
+  accredited: boolean
+  signedAt?: string
+  intact: boolean
+  certificateValid: boolean
 }
 export interface BlobRecord {
   id: string

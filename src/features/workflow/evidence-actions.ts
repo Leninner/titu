@@ -1,5 +1,6 @@
 import type { DocumentVersion, TaskRecord, Workspace } from '../../domain/types'
 import { repository } from '../../storage/repository'
+import { hasValidSignature } from '../../domain/signatures'
 import { systemFileName } from '../../domain/file-names'
 import { reportAnalysis } from '../documents/report-analysis'
 import { issueDate } from '../documents/issue-date'
@@ -36,6 +37,8 @@ export async function uploadVersion(
     throw new Error('Usa PDF, Word, JPG o PNG')
   const { inspectPdf } = await import('../documents/inspect-pdf')
   const textualPdfStatus = /\.pdf$/i.test(file.name) ? await inspectPdf(file) : 'unknown'
+  const { pdfSignatures } = await import('../documents/inspect-signatures')
+  const signatures = await pdfSignatures(file, file.name)
   const name = systemFileName(workspace, category, file.name, documentId)
   return repository.addDocumentVersion({
     file,
@@ -43,8 +46,9 @@ export async function uploadVersion(
     name,
     documentId,
     category,
-    signatureStatus: 'unsigned',
+    signatureStatus: signatures && hasValidSignature({ signatures }) ? 'reported-signed' : 'unsigned',
     textualPdfStatus,
+    signatures,
     issuedOn: await issueDate(file, category),
     reportAnalysis: await reportAnalysis(file, category),
   })
@@ -103,6 +107,7 @@ export async function reviseEvidence(
     textualPdfStatus: version.textualPdfStatus,
     issuedOn: revised.issuedOn || undefined,
     reportAnalysis: version.reportAnalysis,
+    signatures: version.signatures,
   })
   return {
     ...task,

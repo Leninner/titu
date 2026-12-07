@@ -1,3 +1,4 @@
+import { SignaturePanel } from '../documents/SignaturePanel'
 import { useRef, useState, type DragEvent } from 'react'
 import { CalendarPlus, RefreshCw, Upload, X } from 'lucide-react'
 import { useWorkspace } from '../../app/WorkspaceContext'
@@ -143,6 +144,7 @@ function MonthCard({
               </button>
             </div>
           </div>
+          <SignaturePanel version={shown} required />
           {detected && detected !== month && (
             <p className="req-viewer-note">El documento indica {monthLabel(detected)}.</p>
           )}

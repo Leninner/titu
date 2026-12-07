@@ -5,6 +5,7 @@ import type {
   ReportedActivity,
   Workspace,
 } from './types'
+import { countsAsSigned } from './signatures'
 import { calendarForWorkspace } from './dates'
 
 const monthNames = [
@@ -151,7 +152,7 @@ export function monthlyCoverage(
   const approvedTopic = workspace.profile?.tema ? normalizedTopic(workspace.profile.tema) : ''
   const months = monthsBetween(from, to).map((month) => {
     const reports = assigned.filter((item) => item.month === month).map((item) => item.version)
-    const valid = reports.filter((version) => !signed || version.signatureStatus === 'reported-signed')
+    const valid = reports.filter((version) => !signed || countsAsSigned(version))
     const topic = valid.map((version) => version.reportAnalysis?.topic).find(Boolean)
     const status = !reports.length
       ? 'missing'

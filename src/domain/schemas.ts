@@ -98,6 +98,17 @@ export const versionSchema = z.object({
       activities: z.array(z.object({ date, description: text })).optional(),
     })
     .optional(),
+  signatures: z
+    .array(z.object({
+      signer: text,
+      cedula: text.optional(),
+      issuer: text,
+      accredited: z.boolean(),
+      signedAt: timestamp.optional(),
+      intact: z.boolean(),
+      certificateValid: z.boolean(),
+    }))
+    .optional(),
 })
 export const submissionSchema = z.object({
   id,

@@ -9,6 +9,8 @@ import { repository } from '../../storage/repository'
 import { downloadBlob, errorMessage } from '../../components/download'
 import type { DocumentCategory } from './document-categories'
 import { multiFileCategories, systemFileName } from '../../domain/file-names'
+import { SignaturePanel } from './SignaturePanel'
+import { countsAsSigned, hasValidSignature, invalidSignatures } from '../../domain/signatures'
 import { reportAnalysis } from './report-analysis'
 import { issueDate } from './issue-date'
 
@@ -32,12 +34,15 @@ export function DocumentCard({ category }: { category: DocumentCategory }) {
   const single = !multiFileCategories.has(category.id)
   const [focusId, setFocusId] = useState<string>()
   const focus = current.find((version) => version.documentId === focusId) ?? current[0]
-  const hasSignature = versions[0]?.signatureStatus === 'reported-signed'
-  const ready = versions.length > 0 && (!category.signed || hasSignature)
+  const hasSignature = !!versions[0] && countsAsSigned(versions[0])
+  const broken = !!versions[0] && invalidSignatures(versions[0]).length > 0
+  const ready = versions.length > 0 && !broken && (!category.signed || hasSignature)
   const statusKey = ready ? 'done' : versions.length ? 'partial' : 'pending'
   const status = !versions.length
     ? 'Pendiente'
-    : category.signed && !hasSignature
+    : broken
+      ? 'Firma inválida'
+      : category.signed && !hasSignature
       ? 'Revisar firma'
       : 'Listo'
 
@@ -61,6 +66,8 @@ export function DocumentCard({ category }: { category: DocumentCategory }) {
           throw new Error('Usa PDF, Word, JPG o PNG')
         const { inspectPdf } = await import('./inspect-pdf')
         const textualPdfStatus = /\.pdf$/i.test(file.name) ? await inspectPdf(file) : 'unknown'
+        const { pdfSignatures } = await import('./inspect-signatures')
+        const signatures = await pdfSignatures(file, file.name)
         // Names come from the category; read storage each time so batches number correctly.
         const name = systemFileName(await repository.loadWorkspace(), category.id, file.name, targetDocument.current)
         await repository.addDocumentVersion({
@@ -69,8 +76,9 @@ export function DocumentCard({ category }: { category: DocumentCategory }) {
           name,
           documentId: targetDocument.current,
           category: category.id,
-          signatureStatus: signed ? 'reported-signed' : 'unsigned',
+          signatureStatus: signed || (signatures && hasValidSignature({ signatures })) ? 'reported-signed' : 'unsigned',
           textualPdfStatus,
+          signatures,
           issuedOn: await issueDate(file, category.id),
           reportAnalysis: await reportAnalysis(file, category.id),
         })
@@ -116,6 +124,7 @@ export function DocumentCard({ category }: { category: DocumentCategory }) {
         textualPdfStatus: version.textualPdfStatus,
         issuedOn: version.issuedOn,
         reportAnalysis: version.reportAnalysis,
+        signatures: version.signatures,
       })
     })
   }
@@ -206,6 +215,7 @@ export function DocumentCard({ category }: { category: DocumentCategory }) {
               )}
             </div>
           </div>
+          <SignaturePanel version={focus} required={category.signed} />
           {current.length > 1 && (
             <div className="req-viewer-strip" aria-label={`Archivos de ${category.name}`}>
               {current.map((version) => (

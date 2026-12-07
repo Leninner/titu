@@ -41,6 +41,7 @@ export interface AddDocumentInput {
   signatureStatus?: DocumentVersion['signatureStatus']
   textualPdfStatus?: DocumentVersion['textualPdfStatus']
   reportAnalysis?: DocumentVersion['reportAnalysis']
+  signatures?: DocumentVersion['signatures']
 }
 const mimeTypes: Record<string, string> = {
   pdf: 'application/pdf',
@@ -162,6 +163,7 @@ export class WorkspaceRepository {
       signatureStatus: input.signatureStatus ?? 'unsigned',
       textualPdfStatus: input.textualPdfStatus ?? 'unknown',
       ...(input.reportAnalysis && { reportAnalysis: input.reportAnalysis }),
+      ...(input.signatures && { signatures: input.signatures }),
     }
     await this.db.transaction(
       'rw',
@@ -226,6 +228,9 @@ export class WorkspaceRepository {
   async getBlob(id: string) {
     const record = await this.db.blobs.get(id)
     return record ? storedBlob(record) : undefined
+  }
+  async saveSignatures(versionId: string, signatures: NonNullable<DocumentVersion['signatures']>) {
+    await this.db.versions.update(versionId, { signatures })
   }
   async savePersonalEvent(event: CalendarEvent) {
     await this.db.personalEvents.put(eventSchema.parse(event))

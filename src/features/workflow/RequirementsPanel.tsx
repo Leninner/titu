@@ -6,6 +6,8 @@ import { EvidencePreview } from '../../components/EvidencePreview'
 import { InfoTip } from '../../components/InfoTip'
 import { errorMessage } from '../../components/download'
 import { multiFileCategories } from '../../domain/file-names'
+import { SignaturePanel } from '../documents/SignaturePanel'
+import { countsAsSigned, invalidSignatures } from '../../domain/signatures'
 import { RequestButton } from './RequestButton'
 import { NoDebtDates } from './NoDebtDates'
 import type { EvidenceRevision } from './evidence-actions'
@@ -56,7 +58,7 @@ function requirementState(
       !excludedIds.has(version.id) &&
       versions.findIndex((item) => item.documentId === version.documentId) === index)
   const signed = selected.filter(
-    (version) => !requirement.signed || version.signatureStatus === 'reported-signed',
+    (version) => !requirement.signed || countsAsSigned(version),
   )
   const submissionDate = noDebtSubmissionDate(workspace)
   const valid = signed.filter((version) =>
@@ -69,7 +71,7 @@ function requirementState(
     : !selected.length
       ? requirement.optional ? 'Opcional' : 'Pendiente'
       : signed.length < selected.length
-        ? 'Confirmar firma'
+        ? selected.some((version) => invalidSignatures(version).length) ? 'Firma inválida' : 'Confirmar firma'
         : 'Vencido'
   return { requirement, selected, available, multiple, replacing, status, statusText, submissionDate }
 }
@@ -296,6 +298,7 @@ function Viewer({
               )}
             </div>
           </div>
+          <SignaturePanel version={focus} required={requirement.signed} expectsStudent={!!requirement.template} />
           {!included && <p className="req-viewer-note">{copy.outside}</p>}
           {files.length > 1 && (
             <div className="req-viewer-strip" aria-label="Archivos de este requisito">
