@@ -105,7 +105,8 @@ const grades = [
 const gradeReport = (id: string, grader: string, extra = '') =>
   doc(id, [`Oficio del ${grader} calificador`, `El oficio o memorando en que consigna su nota, con la rúbrica del Anexo 12${extra}`], id)
 const gradeReports = (extra = '') => [gradeReport('notas', 'primer', extra), gradeReport('notas-2', 'segundo', extra)]
-const request = (id: string, text: Label) => doc(id, text, id)
+// Requests are written and signed by the student.
+const request = (id: string, text: Label): Requirement => ({ ...doc(id, text, id), studentSigns: true })
 const approvalResolution = doc(
   'resolucion',
   ['Resolución de aprobación', 'Resolución de aprobación de modalidad, propuesta y designación del tutor'],

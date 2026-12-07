@@ -173,6 +173,7 @@ export interface Requirement {
   detail?: string
   companyOnly?: boolean
   signed?: boolean
+  studentSigns?: boolean
   category?: string
   submissionName?: string
   optional?: boolean

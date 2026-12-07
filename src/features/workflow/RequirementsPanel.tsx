@@ -298,7 +298,7 @@ function Viewer({
               )}
             </div>
           </div>
-          <SignaturePanel version={focus} required={requirement.signed} expectsStudent={!!requirement.template} />
+          <SignaturePanel version={focus} required={requirement.signed} expectsStudent={requirement.studentSigns} />
           {!included && <p className="req-viewer-note">{copy.outside}</p>}
           {files.length > 1 && (
             <div className="req-viewer-strip" aria-label="Archivos de este requisito">
