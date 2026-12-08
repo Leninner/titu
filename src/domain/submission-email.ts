@@ -1,4 +1,4 @@
-import { modalityLabels, type RequestEmail, type StudentProfile, type TaskRecord, type WorkflowDefinition, type Workspace } from './types'
+import { modalityLabels, type RequestEmail, type Requirement, type StudentProfile, type TaskRecord, type WorkflowDefinition, type Workspace } from './types'
 import { taskInputs } from './workflow'
 import { shortName, surnamesFirst } from './student-name'
 import { extensionOf, submissionEntries } from './submission-entries'
@@ -32,9 +32,11 @@ export function buildSubmissionEmail(
         .filter(Boolean)
         .join('\n')
   // Workflows with official file names list the whole package as it must be sent, numbered like the ZIP.
-  const official = taskInputs(definition, workspace).filter(
-    (requirement) => requirement.category && !requirement.optional && requirement.submissionName,
+  const required = taskInputs(definition, workspace).filter(
+    (requirement) => requirement.category && !requirement.optional,
   )
+  const official = required.some((requirement) => requirement.submissionName) ? required : []
+  const officialName = (requirement: Requirement) => requirement.submissionName ?? requirement.label
   const filesIn = (category: string) =>
     selectedIds.filter((id) => {
       const version = workspace.versions.find((item) => item.id === id)
@@ -44,8 +46,8 @@ export function buildSubmissionEmail(
   const officialNames = official.flatMap((requirement) => {
     const count = filesIn(requirement.category!)
     return count > 1
-      ? Array.from({ length: count }, (_, index) => `${requirement.submissionName} ${index + 1}`)
-      : [requirement.submissionName!]
+      ? Array.from({ length: count }, (_, index) => `${officialName(requirement)} ${index + 1}`)
+      : [officialName(requirement)]
   })
   const attachmentLines = official.length
     ? officialNames.map((name, index) => `${index + 1}. ${name}`)

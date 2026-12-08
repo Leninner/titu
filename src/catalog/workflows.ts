@@ -781,16 +781,30 @@ add({
       ...request('solicitud-sustentacion', ['Anexo 14 · Solicitud', 'Solicitud de lugar, fecha y hora, dirigida al Presidente del Consejo Directivo, con la dirección del estudiante']),
       modalities: [modality],
       template: `anexo-14-${modality}`,
+      submissionName: modality === 'complexivo' ? 'Solicitud de incorporación' : 'Solicitud de sustentación oral del trabajo de titulación',
     })),
-    { ...legalCertificate, ...labelled(['Certificado de aptitud legal', 'Emitido por Secretaría; le siguen los documentos con que lo obtuviste']) },
+    { ...legalCertificate, ...labelled(['Certificado de aptitud legal', 'Emitido por Secretaría; le siguen los documentos con que lo obtuviste']), submissionName: 'Certificado de aptitud legal' },
     ...legalAptitudeDocuments,
-    doc('bachiller', ['Título de bachiller', 'Certificado de registro descargado del sitio del Ministerio de Educación, no el acta de grado del colegio'], 'bachiller'),
-    { ...resolution, ...labelled(['Resoluciones de modalidad y tema', 'Resoluciones de Consejo Directivo de modalidad, tema y sus cambios; en complexivo, la de aprobación o cambio de modalidad']) },
-    { ...designation, label: 'Notificación de calificadores designados', modalities: work },
+    {
+      ...doc('bachiller', ['Título de bachiller', 'Certificado de registro descargado del sitio del Ministerio de Educación, no el acta de grado del colegio'], 'bachiller'),
+      submissionName: 'Certificado de registro de título de bachiller',
+    },
+    {
+      ...resolution,
+      ...labelled(['Resoluciones de modalidad y tema', 'Resoluciones de Consejo Directivo de modalidad, tema y sus cambios; en complexivo, la de aprobación o cambio de modalidad']),
+      submissionName: 'Copia de la resolución de aprobación de modalidad y tema',
+    },
+    {
+      ...designation,
+      label: 'Notificación de calificadores designados',
+      modalities: work,
+      submissionName: 'Copia de la resolución de designación de calificadores',
+    },
     {
       ...business,
       ...labelled(['Empresa al 100 %', 'Carta de la empresa de haber concluido el trabajo al 100 %, con el tema aprobado o su modificación']),
       modalities: work,
+      submissionName: 'Carta de compromiso empresarial de haber concluido el trabajo al 100 %',
     },
     {
       ...final,
@@ -807,7 +821,7 @@ add({
       ...doc('tesis-final', ['Preliminares y artículo firmados', 'Firmados y avalados, en PDF con OCR'], 'tesis-decanato'),
       modalities: ['article'],
     },
-    { ...doc('biblioteca', 'Aval final de Biblioteca', 'biblioteca'), modalities: work },
+    { ...doc('biblioteca', 'Aval final de Biblioteca', 'biblioteca'), modalities: work, submissionName: 'Aval final de Biblioteca' },
   ],
   outputs: [
     doc(

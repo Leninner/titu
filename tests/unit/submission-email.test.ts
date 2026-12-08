@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { catalog } from '../../src/catalog'
 import { buildSubmissionEmail } from '../../src/domain/submission-email'
 import {
   emptyWorkspace,
@@ -171,5 +172,33 @@ describe('correo preparado', () => {
     ].join('\n'))
     expect(email.body).not.toContain('Falta')
     expect(email.body).toContain('agradezco y suscribo.\n\nAtentamente,\nLenin Giovanni Mazabanda Pullutaxi\nC.I. 1850994623')
+  })
+  it('lista en la solicitud de fecha de sustentación los quince documentos del paquete, en orden', () => {
+    const dayHour = catalog.workflowDefinitions.find((item) => item.id === 'dia-hora')!
+    const workspace = { ...emptyWorkspace(), profile: { ...newProfile(), modalidad: 'research' as const } }
+    const email = buildSubmissionEmail(dayHour, { ...task, definitionId: dayHour.id, id: dayHour.id }, workspace)
+    expect(email.body).toContain([
+      'Documentos adjuntos:',
+      '1. Solicitud de sustentación oral del trabajo de titulación',
+      '2. Certificado de aptitud legal',
+      '3. Copia de cédula y papeleta de votación',
+      '4. Certificado de récord académico',
+      '5. Certificación de requisitos habilitantes',
+      '6. Formulario único de no adeudar',
+      '7. Nota del primer calificador',
+      '8. Nota del segundo calificador',
+      '9. Certificado de registro de título de bachiller',
+      '10. Copia de la resolución de aprobación de modalidad y tema',
+      '11. Copia de la resolución de designación de calificadores',
+      '12. Carta de compromiso empresarial de haber concluido el trabajo al 100 %',
+      '13. Informe final del tutor del trabajo de titulación',
+      '14. Trabajo final firmado',
+      '15. Aval final de Biblioteca',
+      '',
+    ].join('\n'))
+    const complexivo = { ...workspace, profile: { ...workspace.profile, modalidad: 'complexivo' as const } }
+    const incorporation = buildSubmissionEmail(dayHour, { ...task, definitionId: dayHour.id, id: dayHour.id }, complexivo).body
+    expect(incorporation).toContain('1. Solicitud de incorporación\n2. Certificado de aptitud legal')
+    expect(incorporation).toContain('7. Informe del docente tutor de asistencia a las tutorías\n8. Resolución de aprobación del examen complexivo\n9. Certificado de registro de título de bachiller\n10. Copia de la resolución de aprobación de modalidad y tema\n\n')
   })
 })

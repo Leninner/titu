@@ -160,21 +160,21 @@ describe('paquete de la solicitud de fecha de sustentación', () => {
     const names = submissionEntries(dayHour, workspace, files.map((entry) => entry.version.id))
       .map((entry) => entry.name)
     expect(names).toEqual([
-      '1. Anexo 14.pdf',
-      '2. Aptitud legal.pdf',
+      '1. Solicitud de sustentación oral del trabajo de titulación.pdf',
+      '2. Certificado de aptitud legal.pdf',
       '3. Copia de cédula y papeleta de votación.pdf',
       '4. Certificado de récord académico.pdf',
       '5. Certificación de requisitos habilitantes.pdf',
       '6. Formulario único de no adeudar.pdf',
       '7. Nota del primer calificador.pdf',
       '8. Nota del segundo calificador.pdf',
-      '9. Bachiller.pdf',
-      '10. Resolucion.pdf',
-      '11. Designacion.pdf',
-      '12. Informe empresa.pdf',
+      '9. Certificado de registro de título de bachiller.pdf',
+      '10. Copia de la resolución de aprobación de modalidad y tema.pdf',
+      '11. Copia de la resolución de designación de calificadores.pdf',
+      '12. Carta de compromiso empresarial de haber concluido el trabajo al 100 %.pdf',
       '13. Informe final del tutor del trabajo de titulación.pdf',
       '14. Mazabanda Lenin 1800000000.pdf',
-      '15. Aval final.pdf',
+      '15. Aval final de Biblioteca.pdf',
     ])
   })
 })
