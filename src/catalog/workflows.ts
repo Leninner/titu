@@ -123,6 +123,43 @@ const responseCaptures: Requirement = {
   ...doc('respuesta', 'Capturas del correo de respuesta', 'respuesta', false),
   optional: true,
 }
+const sameAsLegalAptitude = 'presentaste para la aptitud legal'
+const legalAptitudeDocuments: Requirement[] = [
+  {
+    ...personal,
+    ...labelled(['Cédula y papeleta de votación', `Las mismas que ${sameAsLegalAptitude}, a color y en un solo archivo`]),
+    submissionName: 'Copia de cédula y papeleta de votación',
+  },
+  {
+    ...doc('record', ['Récord académico', `El mismo que ${sameAsLegalAptitude}`], 'record'),
+    submissionName: 'Certificado de récord académico',
+  },
+  {
+    ...doc('habilitantes', ['Requisitos habilitantes', `El mismo certificado que ${sameAsLegalAptitude}`], 'habilitantes'),
+    submissionName: 'Certificación de requisitos habilitantes',
+  },
+  {
+    ...noDebt,
+    ...labelled(['Formulario de no adeudar', 'Vigente a la fecha de ingreso de la solicitud']),
+    notice: 'Vigente al enviar',
+    submissionName: 'Formulario único de no adeudar',
+  },
+  ...gradeReports(`; el mismo que ${sameAsLegalAptitude}`).map((report, index) => ({
+    ...report,
+    modalities: work,
+    submissionName: `Nota del ${index ? 'segundo' : 'primer'} calificador`,
+  })),
+  {
+    ...attendanceReport,
+    modalities: ['complexivo'],
+    submissionName: 'Informe del docente tutor de asistencia a las tutorías',
+  },
+  {
+    ...examResolutions,
+    modalities: ['complexivo'],
+    submissionName: 'Resolución de aprobación del examen complexivo',
+  },
+]
 const step = (icon: GuideIcon, actor: string, text: string) => ({ icon, actor, text })
 const libraryEmail = 'md.paredes@uta.edu.ec'
 const libraryFileName = '{{apellidosNombres}} {{cedula}}'
@@ -745,8 +782,8 @@ add({
       modalities: [modality],
       template: `anexo-14-${modality}`,
     })),
-    { ...legalCertificate, ...labelled(['Certificado de aptitud legal', 'Con los mismos anexos presentados para obtenerlo']) },
-    { ...noDebt, ...labelled(['Formulario de no adeudar', 'Vigente a la fecha de ingreso de la solicitud']), notice: 'Vigente al enviar' },
+    { ...legalCertificate, ...labelled(['Certificado de aptitud legal', 'Emitido por Secretaría; le siguen los documentos con que lo obtuviste']) },
+    ...legalAptitudeDocuments,
     doc('bachiller', ['Título de bachiller', 'Certificado de registro descargado del sitio del Ministerio de Educación, no el acta de grado del colegio'], 'bachiller'),
     { ...resolution, ...labelled(['Resoluciones de modalidad y tema', 'Resoluciones de Consejo Directivo de modalidad, tema y sus cambios; en complexivo, la de aprobación o cambio de modalidad']) },
     { ...designation, label: 'Notificación de calificadores designados', modalities: work },
@@ -754,6 +791,12 @@ add({
       ...business,
       ...labelled(['Empresa al 100 %', 'Carta de la empresa de haber concluido el trabajo al 100 %, con el tema aprobado o su modificación']),
       modalities: work,
+    },
+    {
+      ...final,
+      ...labelled(['Anexo 11 · Informe final', 'El informe final del tutor al 100 % que presentaste para la aptitud legal']),
+      modalities: work,
+      submissionName: 'Informe final del tutor del trabajo de titulación',
     },
     {
       ...doc('tesis-final', ['Trabajo final firmado', 'Avalado y firmado, en PDF con OCR'], 'tesis-decanato'),
@@ -783,7 +826,7 @@ add({
     notes: [
       ...sendRules,
       'Cada PDF se nombra con apellidos, nombres y número de cédula.',
-      'Los anexos de aptitud legal son los mismos presentados para obtenerla.',
+      'Los documentos de aptitud legal son los mismos que presentaste para obtenerla; solo el no adeudar se renueva si ya venció.',
       'El examen complexivo solicita incorporación y solo presenta la resolución de aprobación o cambio de modalidad.',
     ],
   },

@@ -514,6 +514,38 @@ it('shows the no-debt validity note and the preliminary pages on the day and hou
   expect(screen.getByRole('article', { name: 'Trabajo final firmado' }).textContent).toContain('Páginas obligatorias · 10')
 })
 
+it('asks on the day and hour request for the documents behind the legal aptitude certificate and reuses the uploaded files', async () => {
+  await repository.saveProfile({ ...newProfile(), modalidad: 'research' })
+  const upload = (originalName: string, category: string) => repository.addDocumentVersion({
+    file: new Blob([originalName], { type: 'image/png' }),
+    originalName,
+    category,
+    signatureStatus: 'reported-signed',
+  })
+  const files = {
+    'Cédula y papeleta de votación': await upload('cedula.png', 'personal'),
+    'Récord académico': await upload('record.png', 'record'),
+    'Requisitos habilitantes': await upload('habilitantes.png', 'habilitantes'),
+    'Oficio del primer calificador': await upload('oficio-1.png', 'notas'),
+    'Oficio del segundo calificador': await upload('oficio-2.png', 'notas-2'),
+    'Anexo 11 · Informe final': await upload('informe-final.png', 'final'),
+  }
+  await repository.saveTask({
+    ...emptyTask('dia-hora'),
+    status: 'preparing',
+    evidenceVersionIds: Object.values(files).map((version) => version.id),
+  })
+  await openTask('dia-hora', 'Solicitud de fecha de sustentación o incorporación')
+
+  for (const [name, version] of Object.entries(files)) {
+    const card = within(screen.getByRole('article', { name }))
+    expect(card.getByText('Listo'), name).toBeTruthy()
+    expect(card.getByText(version.originalName), name).toBeTruthy()
+  }
+  expect(screen.queryByText(/versiones exactas|envío histórico/)).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Solicitar' })).toBeNull()
+})
+
 it('completes the no-debt task with just the uploaded form', async () => {
   await repository.saveProfile({ ...newProfile(), modalidad: 'complexivo' })
   await openTask('no-adeudar', 'Formulario de no adeudar')

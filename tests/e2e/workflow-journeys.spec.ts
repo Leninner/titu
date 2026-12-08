@@ -180,10 +180,6 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
 
     for (const definition of definitions) {
       await page.goto(`/#/proceso/${definition.id}`)
-      if (definition.id === 'dia-hora') {
-        await reuseLegalVersions(page, modality)
-        await page.reload()
-      }
       await expect(page.getByRole('dialog', { name: definition.title, exact: true })).toBeVisible()
       if (definition.informational) {
         await expect(page.getByRole('button', { name: 'Completar trámite' })).toHaveCount(0)
@@ -249,22 +245,4 @@ for (const modality of ['research', 'article', 'complexivo'] as const) {
       definitions.filter((definition) => !definition.informational).length,
     )
   })
-}
-
-// Day and hour must carry the exact files sent for legal aptitude, including other categories.
-async function reuseLegalVersions(page: Page, modality: Modality) {
-  await page.evaluate(async (modality) => {
-    const repositoryPath = '/src/storage/repository.ts'
-    const recordPath = '/src/domain/task-record.ts'
-    const { repository } = await import(repositoryPath)
-    const { taskFor } = await import(recordPath)
-    const workspace = await repository.loadWorkspace()
-    const legal = taskFor(`aptitud-legal-${modality}`, workspace)
-    const sent = workspace.submissions.find((item: { taskId: string }) => item.taskId === legal.id)
-    const dayHour = taskFor('dia-hora', workspace)
-    await repository.saveTask({
-      ...dayHour,
-      evidenceVersionIds: [...new Set([...dayHour.evidenceVersionIds, ...sent.exactVersionIds])],
-    })
-  }, modality)
 }

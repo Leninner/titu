@@ -62,7 +62,7 @@ it('refuses to build the Anexo 11 without monthly reports', () => {
   expect(() => buildFinalReportFromUploads(profile, [], '2026-11-18')).toThrow(/Anexo 5/)
 })
 
-it('offers the signed Anexo 11 to the grader request and legal aptitude', () => {
+it('offers the signed Anexo 11 to the grader request, legal aptitude and the day and hour request', () => {
   const workspace = {
     ...emptyWorkspace(),
     profile: { ...profile, modalidad: 'research' as const },
@@ -74,7 +74,7 @@ it('offers the signed Anexo 11 to the grader request and legal aptitude', () => 
     }],
   }
   expect(chainOutput('signed', 'informe-final', workspace, catalog).map((task) => task.definitionId).sort())
-    .toEqual(['aptitud-legal-research', 'calificadores-research'])
+    .toEqual(['aptitud-legal-research', 'calificadores-research', 'dia-hora'])
 })
 
 it('moves an Anexo 11 linked to the final report request into its outputs', () => {

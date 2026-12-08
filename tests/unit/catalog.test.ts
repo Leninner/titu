@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { catalog, sources } from '../../src/catalog'
 import { workflowDefinitions } from '../../src/catalog/workflows'
+import { emptyWorkspace, newProfile } from '../../src/domain/types'
+import { taskInputs } from '../../src/domain/workflow'
 
 describe('institutional catalog', () => {
   it('places every template in a stage with its issuer and every editable one with its signers', () => {
@@ -111,6 +113,28 @@ describe('institutional catalog', () => {
     for (const rule of ['suplentes', 'calendario académico', 'Art. 142', '5 días término', 'titulacion_fisei@uta.edu.ec'])
       expect(guide).toContain(rule)
   })
+  it('asks on the day and hour request for the documents behind the legal aptitude certificate, in order', () => {
+    const dayHour = catalog.workflowDefinitions.find((item) => item.id === 'dia-hora')!
+    const inputs = (modalidad: 'research' | 'article' | 'complexivo') =>
+      taskInputs(dayHour, { ...emptyWorkspace(), profile: { ...newProfile(), modalidad } })
+    expect(inputs('research').map((item) => item.category)).toEqual([
+      'solicitud-sustentacion', 'aptitud-legal', 'personal', 'record', 'habilitantes', 'no-adeudar',
+      'notas', 'notas-2', 'bachiller', 'resolucion', 'resolucion-designacion', 'empresa', 'final',
+      'tesis-decanato', 'biblioteca',
+    ])
+    expect(inputs('article').map((item) => item.category)).toEqual(inputs('research').map((item) => item.category))
+    expect(inputs('complexivo').map((item) => item.category)).toEqual([
+      'solicitud-sustentacion', 'aptitud-legal', 'personal', 'record', 'habilitantes', 'no-adeudar',
+      'asistencia', 'resolucion-examen', 'bachiller', 'resolucion',
+    ])
+    const legal = catalog.workflowDefinitions.find((item) => item.id === 'aptitud-legal-research')!
+    const named = (definition: typeof dayHour) =>
+      Object.fromEntries(definition.requirements.map((item) => [item.category, item.submissionName]))
+    for (const category of ['personal', 'record', 'habilitantes', 'no-adeudar', 'notas', 'notas-2', 'final'])
+      expect(named(dayHour)[category]).toBe(named(legal)[category])
+    const reused = dayHour.requirements.filter((item) => ['record', 'habilitantes'].includes(item.category ?? ''))
+    expect(reused.map((item) => [item.template, item.requestEmail])).toEqual([[undefined, undefined], [undefined, undefined]])
+  })
   it('offers the Anexo 14 format of each modality', () => {
     const request = catalog.workflowDefinitions
       .find((item) => item.id === 'dia-hora')!
@@ -123,7 +147,7 @@ describe('institutional catalog', () => {
   })
   it('asks for the enabling requirements certificate with its request letter and email', () => {
     const enabling = catalog.workflowDefinitions
-      .filter((definition) => !definition.id.startsWith('aptitud-legal'))
+      .filter((definition) => !definition.id.startsWith('aptitud-legal') && definition.id !== 'dia-hora')
       .flatMap((definition) => definition.requirements.filter((requirement) => requirement.category === 'habilitantes'))
     expect(enabling.length).toBeGreaterThanOrEqual(2)
     for (const requirement of enabling) {

@@ -270,26 +270,6 @@ function topicGaps(selectedIds: string[], workspace: Workspace) {
     })
 }
 
-function dayHourGaps(definition: WorkflowDefinition, selectedIds: string[], workspace: Workspace) {
-  if (definition.id !== 'dia-hora') return []
-  const legalTask = workspace.tasks.find(
-    (item) => item.definitionId === `aptitud-legal-${workspace.profile?.modalidad}`,
-  )
-  const submission = workspace.submissions
-    .filter((item) => item.taskId === legalTask?.id)
-    .sort((a, b) => b.sentAt.localeCompare(a.sentAt))[0]
-  if (!submission?.exactVersionIds.length)
-    return [
-      'Registrar el envío histórico de aptitud legal con sus versiones exactas; si no están disponibles, revisar el expediente con Secretaría',
-    ]
-  const missing = submission.exactVersionIds.filter((id) => !selectedIds.includes(id))
-  return missing.length
-    ? [
-        `Reutilizar las versiones exactas del envío de aptitud legal (${missing.length} pendientes); revisar cualquier sustitución con Secretaría`,
-      ]
-    : []
-}
-
 export const sendsByEmail = (definition: WorkflowDefinition) =>
   !definition.inPerson && !definition.collectsSignatures
 
@@ -337,7 +317,6 @@ export function evaluateTask(
     ...requirementGaps(taskInputs(definition, workspace), task, selectedIds, workspace, catalog, now),
     ...developmentGaps(definition, selectedIds, workspace),
     ...topicGaps(selectedIds, workspace),
-    ...dayHourGaps(definition, selectedIds, workspace),
   ]
   const missingOutputs = requirementGaps(
     taskOutputs(definition, workspace),

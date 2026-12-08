@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { catalog } from '../../src/catalog'
 import { submissionEntries } from '../../src/domain/submission-entries'
-import { emptyWorkspace, type DocumentVersion, type Workspace } from '../../src/domain/types'
+import { emptyWorkspace, newProfile, type DocumentVersion, type Workspace } from '../../src/domain/types'
 
 const graders = catalog.workflowDefinitions.find((definition) => definition.id === 'calificadores-research')!
 
@@ -20,6 +20,7 @@ function file(id: string, category: string, originalName = `${id}.pdf`, month?: 
 function workspaceWith(files: ReturnType<typeof file>[]): Workspace {
   return {
     ...emptyWorkspace(),
+    profile: { ...newProfile(), modalidad: 'research' },
     documents: files.map((entry) => entry.document),
     versions: files.map((entry) => entry.version),
   }
@@ -132,5 +133,48 @@ describe('envío comprimido', () => {
     const byId = (id: string) => catalog.workflowDefinitions.find((definition) => definition.id === id)!
     expect(sendsZip(byId('aptitud-legal-research'))).toBe(true)
     expect(sendsZip(byId('biblioteca-firma-estudiante'))).toBe(false)
+  })
+})
+
+describe('paquete de la solicitud de fecha de sustentación', () => {
+  it('numera los documentos de aptitud legal después del certificado, en el orden del Anexo 14', () => {
+    const files = [
+      file('thesis', 'tesis-decanato', 'Mazabanda Lenin 1800000000.pdf'),
+      file('library', 'biblioteca', 'Aval final.pdf'),
+      file('tutor', 'final'),
+      file('company', 'empresa', 'Informe empresa.pdf'),
+      file('designation', 'resolucion-designacion', 'Designacion.pdf'),
+      file('resolution', 'resolucion', 'Resolucion.pdf'),
+      file('school', 'bachiller', 'Bachiller.pdf'),
+      file('grade-2', 'notas-2'),
+      file('grade-1', 'notas'),
+      file('debt', 'no-adeudar'),
+      file('enabling', 'habilitantes'),
+      file('record', 'record'),
+      file('id', 'personal'),
+      file('certificate', 'aptitud-legal', 'Aptitud legal.pdf'),
+      file('request', 'solicitud-sustentacion', 'Anexo 14.pdf'),
+    ]
+    const workspace = workspaceWith(files)
+    const dayHour = catalog.workflowDefinitions.find((definition) => definition.id === 'dia-hora')!
+    const names = submissionEntries(dayHour, workspace, files.map((entry) => entry.version.id))
+      .map((entry) => entry.name)
+    expect(names).toEqual([
+      '1. Anexo 14.pdf',
+      '2. Aptitud legal.pdf',
+      '3. Copia de cédula y papeleta de votación.pdf',
+      '4. Certificado de récord académico.pdf',
+      '5. Certificación de requisitos habilitantes.pdf',
+      '6. Formulario único de no adeudar.pdf',
+      '7. Nota del primer calificador.pdf',
+      '8. Nota del segundo calificador.pdf',
+      '9. Bachiller.pdf',
+      '10. Resolucion.pdf',
+      '11. Designacion.pdf',
+      '12. Informe empresa.pdf',
+      '13. Informe final del tutor del trabajo de titulación.pdf',
+      '14. Mazabanda Lenin 1800000000.pdf',
+      '15. Aval final.pdf',
+    ])
   })
 })

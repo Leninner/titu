@@ -276,38 +276,13 @@ it('enforces actual library signature order and both day/hour gates by modality'
   expect(evaluateTask(dayHour, w, actual).missingRequirements.join(' ')).not.toContain('aval final')
   expect(applicableWorkflows(w, actual).some((item) => item.id === 'desarrollo')).toBe(false)
 })
-it('requires exact aptitud legal submitted versions for day/hour and explains missing history', () => {
-  const w = workspace()
+it('readies day/hour without a recorded aptitud legal submission', () => {
   const c = {
     ...catalog,
     workflowDefinitions: [{ ...definition, id: 'dia-hora', requirements: [] }],
   }
-  const t = {
-    ...task(),
-    definitionId: 'dia-hora',
-    evidenceVersionIds: ['replacement'],
-    outputVersionIds: [],
-    requirementChecks: { 'mismas-versiones': true },
-  }
-  expect(evaluateTask(t, w, c).missingRequirements.join(' ')).toContain(
-    'Registrar el envío histórico',
-  )
-  w.tasks = [
-    { ...task(), id: 'legal-task', definitionId: 'aptitud-legal-research', status: 'completed' },
-  ]
-  w.submissions = [
-    {
-      id: 's',
-      taskId: 'legal-task',
-      exactVersionIds: ['original'],
-      recipient: 'Secretaría',
-      sentAt: '2026-10-20T12:00:00Z',
-      note: '',
-    },
-  ]
-  expect(evaluateTask(t, w, c).missingRequirements.join(' ')).toContain('versiones exactas')
-  t.evidenceVersionIds.push('original')
-  expect(evaluateTask(t, w, c).ready).toBe(true)
+  const t = { ...task(), definitionId: 'dia-hora', evidenceVersionIds: [], outputVersionIds: [] }
+  expect(evaluateTask(t, workspace(), c).missingRequirements).toEqual([])
 })
 
 it('starts a new profile working in a company so Empresa al 100 % is requested', () => {

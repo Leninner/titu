@@ -1,5 +1,6 @@
 import { reportMonth } from './monthly-report'
 import type { DocumentVersion, Requirement, WorkflowDefinition, Workspace } from './types'
+import { taskInputs } from './workflow'
 
 export interface SubmissionEntry {
   versionId: string
@@ -44,7 +45,7 @@ function groupByRequirement(
   versions: DocumentVersion[],
   workspace: Workspace,
 ) {
-  const fileRequirements = definition.requirements.filter((requirement) => requirement.category)
+  const fileRequirements = taskInputs(definition, workspace).filter((requirement) => requirement.category)
   const groups = fileRequirements.map((requirement) => ({
     requirement,
     versions: versions
